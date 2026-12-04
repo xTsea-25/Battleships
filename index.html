@@ -36,15 +36,15 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div class="eyebrow">A NEW DIMENSION • DEEP SPACE</div><div class="title">BATTLESHIPS</div>
 <div class="sub">The next version is a 3D space exploration prototype. Fly through a real 3D star system, find signal beacons, explore an orbital station, and upgrade your ship.</div>
 <button id="start">ENTER THE 3D UNIVERSE</button>
-<div class="small">MAC: Arrow keys steer · W/S thrust · Q/R roll · Shift boost · Space brake · E scan · F dock<br>iPAD: Left stick steers · Right stick thrusts · CRUISE keeps flying straight</div>
+<div class="small">MAC: Automatic straight flight · Shift boost · E scan · F dock<br>iPAD: The ship flies straight automatically · BOOST for extra speed</div>
 </div></div>
 <div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
-<div id="actions"><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise">CRUISE: OFF</button></div>
-<div id="sticks"><div class="stick" id="steerStick"><div class="knob" id="steerKnob"></div><div class="sticklabel">STEER</div></div><div class="stick" id="flightStick"><div class="knob" id="flightKnob"></div><div class="sticklabel">THRUST</div></div></div>
+<div id="actions"><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+<div id="sticks"><div style="color:#bfeaff;font-size:11px;text-shadow:0 1px 6px #000">STRAIGHT FLIGHT ACTIVE</div></div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -99,14 +99,14 @@ function stick(id,kid,cb){const base=$(id),knob=$(kid);let active=null;function 
 stick('steerStick','steerKnob',(x,y)=>steer={x,y});stick('flightStick','flightKnob',(x,y)=>flight={x,y});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{cruise=!cruise;$('cruise').textContent='CRUISE: '+(cruise?'ON':'OFF');say(cruise?'STRAIGHT-LINE CRUISE ENGAGED':'CRUISE DISENGAGED');});
+$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function update(dt){
- const sx=steer.x+(keys.arrowright?1:0)-(keys.arrowleft?1:0),sy=steer.y+(keys.arrowdown?1:0)-(keys.arrowup?1:0);
- const roll=(keys.r?1:0)-(keys.q?1:0),manualThrust=THREE.MathUtils.clamp(-flight.y+(keys.w?1:0)-(keys.s?1:0),-1,1),thrust=manualThrust!==0?manualThrust:(cruise?1:0);
- ship.rotation.order='YXZ';ship.rotateY(-sx*.62*dt);ship.rotateX(-sy*.52*dt);ship.rotateZ(-roll*.65*dt);
+ // STRAIGHT-FLIGHT TEST: lock the ship's heading so it cannot yaw, pitch, or roll.
+ // The ship now travels continuously along the same forward direction.
+ ship.rotation.set(0,0,0);
  const boost=(boosting||keys.shift)&&fuel>0;const power=boost?95:(upgraded?52:38);if(boost)fuel=Math.max(0,fuel-7*dt);else fuel=Math.min(100,fuel+.12*dt);
- const forward=new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion);velocity.addScaledVector(forward,thrust*power*dt);
+ const forward=new THREE.Vector3(0,0,-1);velocity.addScaledVector(forward,(boost?1.8:1)*power*dt);
  if(keys[' '])velocity.multiplyScalar(Math.pow(.91,dt));else velocity.multiplyScalar(Math.pow(.997,dt));
  const max=boost?240:upgraded?170:125;if(velocity.length()>max)velocity.setLength(max);
  ship.position.addScaledVector(velocity,dt);
