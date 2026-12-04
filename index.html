@@ -124,13 +124,15 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function update(dt){
- // STRAIGHT-FLIGHT TEST: lock the ship's heading so it cannot yaw, pitch, or roll.
- // The ship now travels continuously along the same forward direction.
+ // Gentle, player-controlled forward flight. No automatic acceleration.
  ship.rotation.set(0,0,0);
- const boost=(boosting||keys.shift)&&fuel>0;const power=boost?95:(upgraded?52:38);if(boost)fuel=Math.max(0,fuel-7*dt);else fuel=Math.min(100,fuel+.12*dt);
- const forward=new THREE.Vector3(0,0,-1);velocity.addScaledVector(forward,(boost?1.8:1)*power*dt);
- if(keys[' '])velocity.multiplyScalar(Math.pow(.91,dt));else velocity.multiplyScalar(Math.pow(.997,dt));
- const max=boost?240:upgraded?170:125;if(velocity.length()>max)velocity.setLength(max);
+ const thrust=keys.w||keys.arrowup;
+ const boost=(boosting||keys.shift)&&fuel>0&&thrust;
+ const power=boost?.055:.018;
+ if(thrust){velocity.z-=power*dt;if(boost)fuel=Math.max(0,fuel-.7*dt);else fuel=Math.min(100,fuel+.025*dt)}
+ else fuel=Math.min(100,fuel+.025*dt);
+ if(keys[' '])velocity.multiplyScalar(Math.pow(.78,dt));else velocity.multiplyScalar(Math.pow(.985,dt));
+ const max=boost?.9:.32;if(velocity.length()>max)velocity.setLength(max);
  ship.position.addScaledVector(velocity,dt);
  asteroidGroup.children.forEach(a=>{a.rotation.x+=a.userData.spin.x*dt;a.rotation.y+=a.userData.spin.y*dt;a.rotation.z+=a.userData.spin.z*dt});
  beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});
