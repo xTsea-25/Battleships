@@ -1,54 +1,126 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#030817"><title>BATTLESHIPS — Open Space</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#030817">
+<title>BATTLESHIPS — 3D Deep Space</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#eaf5ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#hud{position:fixed;inset:0;pointer-events:none;display:none}.glass{background:linear-gradient(145deg,#0a1b31dd,#071020cc);border:1px solid #6bbdff44;border-radius:13px;box-shadow:0 8px 30px #0008,inset 0 0 20px #58aaff0b;backdrop-filter:blur(8px)}#stats{position:absolute;top:12px;left:12px;padding:10px 14px;min-width:180px;font-size:13px;line-height:1.7}#stats strong{color:#8bd6ff}#mission{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:9px 15px;text-align:center;font-size:12px;white-space:nowrap}#right{position:absolute;right:12px;top:12px;padding:9px 12px;font-size:12px;text-align:right}#sticks{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none} .stick{width:132px;height:132px;border-radius:50%;position:relative;border:2px solid #8bdcff66;background:radial-gradient(circle,#1a3d5a99,#07172aaa 68%);box-shadow:inset 0 0 25px #5bbfff22,0 6px 24px #0008;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center} .stick:after{content:"";position:absolute;inset:15px;border:1px dashed #9bdcff33;border-radius:50%}.knob{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8edff,#2878a7 65%,#12334e);border:2px solid #b4edff;box-shadow:0 0 20px #45caff88;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.sticklabel{position:absolute;bottom:-19px;font-size:10px;letter-spacing:.16em;color:#a9c5dc;text-shadow:0 2px 5px #000}button{color:#eaf7ff;background:linear-gradient(180deg,#173b5d,#0a1c32);border:1px solid #71caff77;border-radius:12px;font-weight:800;font-size:17px;box-shadow:0 4px 14px #0008;touch-action:none}button:active,.held{background:#1e6490;transform:scale(.96)}#actions{position:absolute;right:18px;top:78px;display:flex;gap:7px;align-items:center;pointer-events:auto}#fire{width:76px;height:58px;border-radius:18px;background:linear-gradient(180deg,#b84a38,#64231f);border-color:#ffad8d;font-size:15px}#scan,#upgrade{padding:10px 9px;font-size:10px;min-height:40px}#hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#a9c5dc;text-shadow:0 2px 5px #000;white-space:nowrap}#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 45%,#102e4b88,#020611dd 70%)}#intro{width:min(520px,94vw);padding:28px;text-align:center}.eyebrow{letter-spacing:.32em;color:#7bcfff;font-size:11px;font-weight:800}.title{font-size:clamp(38px,9vw,68px);font-weight:950;letter-spacing:.08em;line-height:1;margin:12px 0;text-shadow:0 0 28px #42baff99}.sub{color:#b7cde0;line-height:1.6;font-size:14px;margin:12px auto 20px;max-width:410px}#start{padding:15px 28px;font-size:14px;letter-spacing:.12em;background:linear-gradient(90deg,#126b9d,#194c83)}.small{font-size:11px;color:#83a4bf;margin-top:15px;line-height:1.6}#toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);color:#c8efff;font-weight:700;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;white-space:nowrap}
-@media(max-width:600px){#mission{top:100px;font-size:10px}#stats{font-size:11px;min-width:145px}#right{font-size:10px}#hint{display:none}.stick{width:112px;height:112px}.knob{width:48px;height:48px}#sticks{padding:0 12px;bottom:18px}#actions{top:126px;right:12px;gap:5px}#fire{width:65px;height:52px}}
-</style></head><body>
-<canvas id="space"></canvas>
-<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE EXPLORATION</div><div class="title">BATTLESHIPS</div><div class="sub">Leave the grid behind. Pilot your own ship through a living star system. Explore a space station, weave through asteroid fields, discover planets and take on roaming drone ships.</div><button id="start">LAUNCH INTO SPACE</button><div class="small">MOVE: ARROW KEYS or on-screen arrows<br>AIM: drag/tap in space · FIRE: FIRE button<br>Explore the station to unlock a ship upgrade.</div></div></div>
-<div id="hud"><div id="stats" class="glass"><strong>SHIP STATUS</strong><br>Hull <span id="hull">100</span>% · Energy <span id="energy">100</span>%<br>Credits <span id="credits">0</span><br>Sector <span id="sector">01</span></div><div id="mission" class="glass">MISSION: Explore the system and find the station</div><div id="right" class="glass">BATTLESHIPS // FLIGHT DECK<br><span id="coords">X 000 · Y 000</span></div><div id="toast"></div>
-<div id="sticks"><div class="stick" id="moveStick" aria-label="Movement thumbstick"><div class="knob" id="moveKnob"></div><div class="sticklabel">MOVE</div></div><div class="stick" id="aimStick" aria-label="Aiming thumbstick"><div class="knob" id="aimKnob"></div><div class="sticklabel">AIM</div></div></div><div id="actions"><button id="scan">SCAN</button><button id="upgrade">UPGRADE</button><button id="fire">FIRE</button></div><div id="hint">LEFT THUMB: FLY · RIGHT THUMB: AIM · FIRE</div></div>
-<script>
-(()=>{'use strict';
-const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');let W=0,H=0,dpr=1;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
-const $=id=>document.getElementById(id),hud=$('hud'),screen=$('screen');
-let running=false,last=0,world={x:0,y:0},keys={},touch={x:0,y:0},shots=[],sparks=[],credits=0,hull=100,energy=100,upgraded=false,toastTimer=0;
-const player={x:0,y:0,vx:0,vy:0,angle:0};
-const aim={x:0,y:-180,active:false};
-const rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-let stars=Array.from({length:420},()=>({x:rand(-2600,2600),y:rand(-1900,1900),z:rand(.25,1),r:rand(.4,1.7)}));
-let rocks=Array.from({length:44},()=>({x:rand(-2100,2100),y:rand(-1600,1600),r:rand(15,52),rot:rand(0,6.28),spin:rand(-.3,.3)}));
-const station={x:720,y:-340,r:112},planet={x:-1050,y:680,r:260};
-let enemies=Array.from({length:7},(_,i)=>({x:rand(-1500,1500),y:rand(-1200,1200),phase:rand(0,6.28),r:22,hp:2,alive:true}));
-function say(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2100)}
-function worldToScreen(x,y){return{x:W/2+(x-player.x),y:H/2+(y-player.y)}}
-function ship(x,y,a,scale=1,color='#7bdcff',enemy=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);ctx.shadowBlur=18;ctx.shadowColor=color;ctx.fillStyle=enemy?'#8e9eae':'#b8d5e8';ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(15,14);ctx.lineTo(6,10);ctx.lineTo(0,17);ctx.lineTo(-6,10);ctx.lineTo(-15,14);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=enemy?'#ff946d':'#48cfff';ctx.beginPath();ctx.ellipse(0,-4,5,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffb15e';ctx.shadowColor='#ff7b35';ctx.beginPath();ctx.moveTo(-5,14);ctx.lineTo(0,rand(27,39));ctx.lineTo(5,14);ctx.closePath();ctx.fill();ctx.restore()}
-function drawPlanet(){let p=worldToScreen(planet.x,planet.y);if(p.x<-350||p.x>W+350||p.y<-350||p.y>H+350)return;let g=ctx.createRadialGradient(p.x-70,p.y-90,20,p.x,p.y,planet.r);g.addColorStop(0,'#9bd2d9');g.addColorStop(.35,'#397e9b');g.addColorStop(.75,'#183657');g.addColorStop(1,'#050b1b');ctx.save();ctx.shadowColor='#55c9ff';ctx.shadowBlur=45;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,planet.r,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='#8adfff55';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+28,planet.r*1.45,planet.r*.34,-.24,0,Math.PI*2);ctx.stroke()}
-function drawStation(){let p=worldToScreen(station.x,station.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.15);ctx.shadowColor='#4bcaff';ctx.shadowBlur=22;ctx.strokeStyle='#8adfff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,54,0,Math.PI*2);ctx.stroke();ctx.lineWidth=15;ctx.strokeStyle='#536f89';ctx.beginPath();ctx.moveTo(-145,0);ctx.lineTo(145,0);ctx.moveTo(0,-105);ctx.lineTo(0,105);ctx.stroke();ctx.fillStyle='#9bb6ca';ctx.fillRect(-35,-27,70,54);ctx.fillStyle='#5ee0ff';ctx.fillRect(-12,-12,24,24);ctx.fillStyle='#4d8caf';ctx.fillRect(-150,-22,40,44);ctx.fillRect(110,-22,40,44);ctx.restore();ctx.fillStyle='#a9dfff';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('ORBITAL STATION',p.x,p.y+145)}
-function draw(){ctx.clearRect(0,0,W,H);let bg=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.max(W,H));bg.addColorStop(0,'#0b1b31');bg.addColorStop(1,'#020611');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-stars.forEach(s=>{let x=((s.x-player.x*s.z*.12+3000)%6000+6000)%6000/6000*W,y=((s.y-player.y*s.z*.12+2200)%4400+4400)%4400/4400*H;ctx.globalAlpha=.25+s.z*.65;ctx.fillStyle='#d9f2ff';ctx.fillRect(x,y,s.r*s.z,s.r*s.z)});ctx.globalAlpha=1;
-drawPlanet();rocks.forEach(r=>{let p=worldToScreen(r.x,r.y);if(p.x<-70||p.x>W+70||p.y<-70||p.y>H+70)return;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.rot);ctx.fillStyle='#536171';ctx.strokeStyle='#9aa8b7';ctx.lineWidth=1.4;ctx.beginPath();for(let i=0;i<9;i++){let a=i/9*Math.PI*2,rr=r.r*(.78+Math.sin(i*7+r.rot)*.18);let xx=Math.cos(a)*rr,yy=Math.sin(a)*rr;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#28384b';ctx.beginPath();ctx.arc(-r.r*.2,-r.r*.15,r.r*.18,0,7);ctx.fill();ctx.restore()});drawStation();
-enemies.forEach(e=>{if(!e.alive)return;let p=worldToScreen(e.x,e.y);if(p.x<-60||p.x>W+60||p.y<-60||p.y>H+60)return;let a=Math.atan2(player.y-e.y,player.x-e.x)+Math.PI/2;ship(p.x,p.y,a,.78,'#ff986d',true)});
-shots.forEach(s=>{let p=worldToScreen(s.x,s.y);ctx.strokeStyle=s.enemy?'#ff936b':'#70edff';ctx.lineWidth=s.enemy?3:4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-s.vx*2,p.y-s.vy*2);ctx.stroke();ctx.shadowBlur=0});
-sparks.forEach(s=>{let p=worldToScreen(s.x,s.y);ctx.globalAlpha=Math.max(0,s.life);ctx.fillStyle=s.color;ctx.fillRect(p.x,p.y,3,3)});ctx.globalAlpha=1;
-ship(W/2,H/2,player.angle,1.15,upgraded?'#ffe28a':'#70dfff');
-let ax=W/2+aim.x,ay=H/2+aim.y;ctx.strokeStyle='#a5f0ff';ctx.lineWidth=1.5;ctx.shadowColor='#5adfff';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ax,ay,12,0,Math.PI*2);ctx.moveTo(ax-20,ay);ctx.lineTo(ax-5,ay);ctx.moveTo(ax+5,ay);ctx.lineTo(ax+20,ay);ctx.moveTo(ax,ay-20);ctx.lineTo(ax,ay-5);ctx.moveTo(ax,ay+5);ctx.lineTo(ax,ay+20);ctx.stroke();ctx.shadowBlur=0}
-function boom(x,y,color='#76e8ff'){for(let i=0;i<12;i++)sparks.push({x,y,vx:rand(-2,2),vy:rand(-2,2),life:1,color})}
-function fire(){if(!running||energy<4)return;energy-=4;let tx=player.x+aim.x,ty=player.y+aim.y,dx=tx-player.x,dy=ty-player.y,len=Math.hypot(dx,dy)||1;let a=Math.atan2(dy,dx);shots.push({x:player.x,y:player.y,vx:Math.cos(a)*13,vy:Math.sin(a)*13,life:65});say('ENERGY PULSE FIRED')}
-function scan(){if(!running)return;let d=dist(player,station);if(d<260){say('ORBITAL STATION FOUND — UPGRADE AVAILABLE');$('mission').textContent='MISSION: Dock at the station and upgrade your ship'}else{let near=rocks.reduce((m,r)=>Math.min(m,dist(player,r)),9999);say(near<250?'SCAN: ASTEROID FIELD AHEAD':'SCAN: STATION BEACON  ·  SECTOR MAP UPDATED')}}
-function upgrade(){if(!running)return;if(dist(player,station)<260&&!upgraded){upgraded=true;credits+=50;hull=100;say('SHIP UPGRADED — ENHANCED ENGINE & SHIELDS');$('mission').textContent='MISSION COMPLETE: Explore beyond the station'}else if(upgraded)say('UPGRADE ALREADY INSTALLED');else say('FLY CLOSER TO THE ORBITAL STATION')}
-function update(dt){let ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+touch.x,ay=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+touch.y;let mag=Math.hypot(ax,ay)||1;ax/=mag;ay/=mag;let accel=upgraded?.34:.25;player.vx=(player.vx+ax*accel*dt)*Math.pow(.94,dt);player.vy=(player.vy+ay*accel*dt)*Math.pow(.94,dt);player.x+=player.vx*dt;player.y+=player.vy*dt;if(Math.hypot(player.vx,player.vy)>.2)player.angle=Math.atan2(player.vy,player.vx)+Math.PI/2;
-energy=Math.min(100,energy+.045*dt);enemies.forEach(e=>{if(!e.alive)return;e.phase+=.012*dt;e.x+=Math.cos(e.phase)*.7*dt;e.y+=Math.sin(e.phase*1.3)*.55*dt});
-shots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(!s.enemy){enemies.forEach(e=>{if(e.alive&&dist(s,e)<e.r+9){e.hp--;s.life=0;boom(e.x,e.y);if(e.hp<=0){e.alive=false;credits+=10;say('DRONE DISABLED · +10 CREDITS')}}})}});shots=shots.filter(s=>s.life>0);
-sparks.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=.025*dt});sparks=sparks.filter(s=>s.life>0);
-$('hull').textContent=Math.round(hull);$('energy').textContent=Math.round(energy);$('credits').textContent=credits;$('coords').textContent='X '+Math.round(player.x)+' · Y '+Math.round(player.y);$('sector').textContent=String(1+Math.floor(Math.hypot(player.x,player.y)/1800)).padStart(2,'0')}
-function loop(t){if(!running)return;let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);draw();requestAnimationFrame(loop)}
-$('start').addEventListener('click',()=>{screen.style.display='none';hud.style.display='block';running=true;last=performance.now();say('WELCOME PILOT — EXPLORE THE SYSTEM');requestAnimationFrame(loop)});
-function setupStick(id,knobId,onChange){const base=$(id),knob=$(knobId);let active=null;const radius=base.clientWidth*.34;function move(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.34;if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.left=(r.width/2+dx)+'px';knob.style.top=(r.height/2+dy)+'px';onChange(dx/max,dy/max)}function reset(){active=null;knob.style.left='50%';knob.style.top='50%';onChange(0,0)}base.addEventListener('pointerdown',e=>{e.preventDefault();active=e.pointerId;base.setPointerCapture(active);move(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===active){e.preventDefault();move(e)}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>base.addEventListener(n,e=>{if(active===e.pointerId||n==='lostpointercapture')reset()}))}setupStick('moveStick','moveKnob',(x,y)=>{touch.x=x;touch.y=y});setupStick('aimStick','aimKnob',(x,y)=>{if(Math.hypot(x,y)>.08){aim.x=x*360;aim.y=y*360}});
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '||e.key==='Enter')fire()});addEventListener('keyup',e=>keys[e.key]=false);
-$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});$('scan').addEventListener('click',scan);$('upgrade').addEventListener('click',upgrade);
-
-draw();
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;color:#eaf5ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}#world{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.glass{background:linear-gradient(145deg,#0a1b31e8,#071020d9);border:1px solid #6bbdff55;border-radius:13px;box-shadow:0 8px 30px #0008;backdrop-filter:blur(9px)}
+#stats{position:absolute;top:12px;left:12px;padding:10px 14px;font-size:12px;line-height:1.7;min-width:170px}#stats strong{color:#8bd6ff}
+#mission{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:10px 16px;text-align:center;font-size:12px;max-width:45vw}
+#right{position:absolute;right:12px;top:12px;padding:9px 12px;text-align:right;font-size:11px}
+#actions{position:absolute;right:14px;top:100px;display:flex;gap:7px;pointer-events:auto;flex-direction:column}
+button{color:#eaf7ff;background:linear-gradient(180deg,#17466a,#0a1c32);border:1px solid #71caff88;border-radius:12px;font-weight:800;font-size:12px;padding:12px 14px;box-shadow:0 4px 14px #0008;touch-action:none}
+button:active,.held{background:#1e6490;transform:scale(.96)}
+#sticks{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.stick{width:128px;height:128px;border-radius:50%;position:relative;border:2px solid #8bdcff77;background:radial-gradient(circle,#1a3d5a99,#07172aaa 68%);box-shadow:inset 0 0 25px #5bbfff22,0 6px 24px #0008;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
+.stick:after{content:"";position:absolute;inset:14px;border:1px dashed #9bdcff44;border-radius:50%}
+.knob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8edff,#2878a7 65%,#12334e);border:2px solid #b4edff;box-shadow:0 0 20px #45caff88;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.sticklabel{position:absolute;bottom:-19px;font-size:10px;letter-spacing:.15em;color:#a9c5dc}
+#toast{position:absolute;top:78px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#c8efff;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,#102e4b99,#020611ed 72%)}
+#intro{width:min(560px,94vw);padding:28px;text-align:center}.eyebrow{letter-spacing:.3em;color:#7bcfff;font-size:11px;font-weight:800}
+.title{font-size:clamp(38px,9vw,68px);font-weight:950;letter-spacing:.08em;line-height:1;margin:12px 0;text-shadow:0 0 28px #42baff99}
+.sub{color:#b7cde0;line-height:1.65;font-size:14px;margin:12px auto 20px;max-width:460px}
+#start{padding:15px 28px;font-size:14px;letter-spacing:.12em;background:linear-gradient(90deg,#126b9d,#194c83)}
+.small{font-size:11px;color:#83a4bf;margin-top:15px;line-height:1.7}
+@media(max-width:650px){#mission{top:108px;max-width:65vw;font-size:10px}#stats{font-size:10px;min-width:140px}#right{font-size:9px}#actions{top:165px;right:9px}button{padding:10px;font-size:10px}.stick{width:108px;height:108px}.knob{width:46px;height:46px}#sticks{padding:0 10px;bottom:19px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="screen"><div id="intro" class="glass">
+<div class="eyebrow">A NEW DIMENSION • DEEP SPACE</div><div class="title">BATTLESHIPS</div>
+<div class="sub">The next version is a 3D space exploration prototype. Fly through a real 3D star system, find signal beacons, explore an orbital station, and upgrade your ship.</div>
+<button id="start">ENTER THE 3D UNIVERSE</button>
+<div class="small">MAC: Arrow keys steer · W/S thrust · Q/E roll · Shift boost · Space brake · E scan · F dock<br>iPAD: Left stick steers · Right stick controls roll and thrust · use SCAN and DOCK</div>
+</div></div>
+<div id="hud">
+<div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
+<div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
+<div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
+<div id="toast"></div>
+<div id="actions"><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button></div>
+<div id="sticks"><div class="stick" id="steerStick"><div class="knob" id="steerKnob"></div><div class="sticklabel">STEER</div></div><div class="stick" id="flightStick"><div class="knob" id="flightKnob"></div><div class="sticklabel">ROLL / THRUST</div></div></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;world.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.5));
+const sun=new THREE.DirectionalLight(0xffe6c4,2.5);sun.position.set(-500,800,300);scene.add(sun);
+const fill=new THREE.PointLight(0x3c9dff,1800,1800);fill.position.set(200,120,400);scene.add(fill);
+const mat=(color,roughness=.65,metalness=.2)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const ship=new THREE.Group();scene.add(ship);
+const hullMat=mat(0x9bb8cc,.38,.72),darkMat=mat(0x24394e,.55,.55),glassMat=new THREE.MeshPhysicalMaterial({color:0x37bde9,metalness:.45,roughness:.12,transparent:true,opacity:.8,clearcoat:1});
+function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);parent.add(m);return m}
+mesh(new THREE.ConeGeometry(1.05,5.8,8),hullMat,ship,[0,0,-.1],[1,1,1]).rotation.x=-Math.PI/2;
+mesh(new THREE.BoxGeometry(3.8,.24,2.7),darkMat,ship,[0,-.12,.55]);
+mesh(new THREE.BoxGeometry(1.9,.42,2.0),hullMat,ship,[0,.32,.5]);
+mesh(new THREE.SphereGeometry(.78,24,16),glassMat,ship,[0,.62,-.42],[.78,.52,1.25]);
+for(const side of [-1,1]){
+ mesh(new THREE.BoxGeometry(.32,.22,3.2),hullMat,ship,[side*1.7,-.04,1.05]);
+ mesh(new THREE.ConeGeometry(.34,1.25,8),darkMat,ship,[side*1.7,-.04,2.9]).rotation.x=Math.PI/2;
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x39caff}));glow.position.set(side*.85,-.05,2.05);ship.add(glow);
+}
+const engineGlow=new THREE.PointLight(0x29aaff,22,18);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);
+const planetGroup=new THREE.Group();planetGroup.position.set(-650,210,-1450);scene.add(planetGroup);
+const planet=mesh(new THREE.SphereGeometry(260,64,48),new THREE.MeshStandardMaterial({color:0x326f91,roughness:.9,metalness:.05}),planetGroup,[0,0,0]);
+const cloudMat=new THREE.MeshStandardMaterial({color:0x8ebac4,transparent:true,opacity:.18,roughness:1});
+mesh(new THREE.SphereGeometry(267,48,32),cloudMat,planetGroup,[0,0,0]);
+const atmosphere=mesh(new THREE.SphereGeometry(278,48,32),new THREE.MeshBasicMaterial({color:0x3fbdff,transparent:true,opacity:.09,side:THREE.BackSide}),planetGroup,[0,0,0]);
+const ring=mesh(new THREE.TorusGeometry(380,3,8,150),new THREE.MeshStandardMaterial({color:0x8bb6c9,metalness:.7,roughness:.45}),planetGroup,[0,0,0]);ring.rotation.x=1.22;
+const station=new THREE.Group();station.position.set(430,80,-720);scene.add(station);
+const stationMetal=mat(0x8197a9,.48,.78),stationBlue=mat(0x28617d,.38,.7);
+mesh(new THREE.TorusGeometry(64,7,12,72),stationMetal,station,[0,0,0]);
+mesh(new THREE.CylinderGeometry(17,17,150,16),stationBlue,station,[0,0,0]).rotation.z=Math.PI/2;
+mesh(new THREE.BoxGeometry(130,20,22),stationMetal,station,[0,0,0]);
+mesh(new THREE.SphereGeometry(22,24,16),glassMat,station,[0,0,0]);
+for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new THREE.BoxGeometry(44,4,30),stationBlue,station,[Math.cos(a)*82,Math.sin(a)*82,0]).rotation.z=a}
+const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<2400;i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
+starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2,sizeAttenuation:false,transparent:true,opacity:.88})));
+const asteroidGroup=new THREE.Group();scene.add(asteroidGroup);
+for(let i=0;i<95;i++){const r=THREE.MathUtils.randFloat(9,34),g=new THREE.IcosahedronGeometry(r,1);const positions=g.attributes.position;for(let j=0;j<positions.count;j++){const k=THREE.MathUtils.randFloat(.82,1.18);positions.setXYZ(j,positions.getX(j)*k,positions.getY(j)*k,positions.getZ(j)*k)}g.computeVertexNormals();const rock=mesh(g,mat(new THREE.Color().setHSL(.57,THREE.MathUtils.randFloat(.08,.22),THREE.MathUtils.randFloat(.22,.42))),asteroidGroup,[THREE.MathUtils.randFloat(-1250,1250),THREE.MathUtils.randFloat(-650,650),THREE.MathUtils.randFloat(-2100,650)]);rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002)}
+const beacons=[];const beaconPositions=[[-280,55,-540],[740,-140,-1220],[-920,360,-2050]];
+beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const orb=mesh(new THREE.IcosahedronGeometry(10,2),new THREE.MeshStandardMaterial({color:0x62e8ff,emissive:0x087ca8,emissiveIntensity:2,metalness:.4,roughness:.2}),g,[0,0,0]);const halo=mesh(new THREE.TorusGeometry(22,1.4,8,48),new THREE.MeshBasicMaterial({color:0x6ceaff}),g,[0,0,0]);halo.rotation.x=.8;const light=new THREE.PointLight(0x40cfff,20,100);g.add(light);beacons.push({group:g,orb,halo,scanned:false,index:i})});
+const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
+function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2300)}
+function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
+function scan(){if(!started)return;const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(n.beacon){say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY')}else say('ALL SIGNALS RECOVERED · RETURN TO STATION')}
+function dock(){if(!started)return;const d=ship.position.distanceTo(station.position);if(d<150&&velocity.length()<22){if(!upgraded){upgraded=true;credits+=100;fuel=100;ship.scale.setScalar(1.12);engineGlow.intensity=36;say('DOCKING COMPLETE · EXPLORER II UPGRADE INSTALLED');$('shipname').textContent='EXPLORER II';$('mission').textContent='MISSION: Explore the system with your upgraded ship'}else{fuel=100;credits+=5;say('DOCKED · FUEL RESTORED · +5 CREDITS')}}else say('APPROACH STATION SLOWLY · '+Math.round(d)+' METERS')}
+function stick(id,kid,cb){const base=$(id),knob=$(kid);let active=null;function move(e){const r=base.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,len=Math.hypot(dx,dy),f=len>max?max/len:1,x=dx*f,y=dy*f;knob.style.left=(r.width/2+x)+'px';knob.style.top=(r.height/2+y)+'px';cb(x/max,y/max)}function reset(){active=null;knob.style.left='50%';knob.style.top='50%';cb(0,0)}base.addEventListener('pointerdown',e=>{e.preventDefault();active=e.pointerId;base.setPointerCapture(active);move(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===active)move(e)});['pointerup','pointercancel','lostpointercapture'].forEach(n=>base.addEventListener(n,e=>{if(n==='lostpointercapture'||e.pointerId===active)reset()}))}
+stick('steerStick','steerKnob',(x,y)=>steer={x,y});stick('flightStick','flightKnob',(x,y)=>flight={x,y});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);
+$('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
+function update(dt){
+ const sx=steer.x+(keys.arrowright?1:0)-(keys.arrowleft?1:0),sy=steer.y+(keys.arrowdown?1:0)-(keys.arrowup?1:0);
+ const roll=flight.x+(keys.e?1:0)-(keys.q?1:0),thrust=THREE.MathUtils.clamp(-flight.y+(keys.w?1:0)-(keys.s?1:0),-1,1);
+ ship.rotation.order='YXZ';ship.rotateY(-sx*1.35*dt);ship.rotateX(-sy*1.15*dt);ship.rotateZ(-roll*1.4*dt);
+ const boost=(boosting||keys.shift)&&fuel>0;const power=boost?95:(upgraded?52:38);if(boost)fuel=Math.max(0,fuel-7*dt);else fuel=Math.min(100,fuel+.12*dt);
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion);velocity.addScaledVector(forward,thrust*power*dt);
+ if(keys[' '])velocity.multiplyScalar(Math.pow(.91,dt));else velocity.multiplyScalar(Math.pow(.997,dt));
+ const max=boost?240:upgraded?170:125;if(velocity.length()>max)velocity.setLength(max);
+ ship.position.addScaledVector(velocity,dt);
+ asteroidGroup.children.forEach(a=>{a.rotation.x+=a.userData.spin.x*dt;a.rotation.y+=a.userData.spin.y*dt;a.rotation.z+=a.userData.spin.z*dt});
+ beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});
+ planet.rotation.y+=.0003*dt;
+ const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);camera.position.copy(ship.position).add(camOffset);const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);camera.lookAt(look);
+ $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel);$('data').textContent=data+'/3';$('credits').textContent=credits;
+ $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
+}
+function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04)*60;update(dt);renderer.render(scene,camera)}
+$('start').addEventListener('click',()=>{$('screen').style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()});
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+camera.position.set(0,8,24);camera.lookAt(0,0,0);renderer.render(scene,camera);
 })();
-</script></body></html>
+</script>
+</body></html>
