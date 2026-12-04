@@ -142,8 +142,12 @@ function update(dt){
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
 }
 function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04)*60;update(dt);renderer.render(scene,camera)}
-function startGame(){const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
-$('start').addEventListener('click',startGame);
+let launchStarted=false;
+function startGame(){if(launchStarted)return;launchStarted=true;const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
+// iPad/Safari can occasionally miss a synthesized click; accept touch and pointer activation too.
+window.startBattleships=startGame;
+const startButton=$('start');
+['click','pointerup','touchend'].forEach(type=>startButton.addEventListener(type,e=>{e.preventDefault();startGame()},{passive:false}));
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 camera.position.set(0,8,24);camera.lookAt(0,0,0);renderer.render(scene,camera);
 })();
