@@ -36,7 +36,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div class="eyebrow">A NEW DIMENSION • DEEP SPACE</div><div class="title">BATTLESHIPS</div>
 <div class="sub">The next version is a 3D space exploration prototype. Fly through a real 3D star system, find signal beacons, explore an orbital station, and upgrade your ship.</div>
 <button id="start">ENTER THE 3D UNIVERSE</button>
-<div class="small">MAC: Arrow keys steer · W/S thrust · Q/E roll · Shift boost · Space brake · E scan · F dock<br>iPAD: Left stick steers · Right stick controls roll and thrust · use SCAN and DOCK</div>
+<div class="small">MAC: Arrow keys steer · W/S thrust · Q/R roll · Shift boost · Space brake · E scan · F dock<br>iPAD: Left stick steers · Right stick controls roll and thrust · use SCAN and DOCK</div>
 </div></div>
 <div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
@@ -103,7 +103,7 @@ $('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function update(dt){
  const sx=steer.x+(keys.arrowright?1:0)-(keys.arrowleft?1:0),sy=steer.y+(keys.arrowdown?1:0)-(keys.arrowup?1:0);
- const roll=flight.x+(keys.e?1:0)-(keys.q?1:0),thrust=THREE.MathUtils.clamp(-flight.y+(keys.w?1:0)-(keys.s?1:0),-1,1);
+ const roll=flight.x+(keys.r?1:0)-(keys.q?1:0),thrust=THREE.MathUtils.clamp(-flight.y+(keys.w?1:0)-(keys.s?1:0),-1,1);
  ship.rotation.order='YXZ';ship.rotateY(-sx*1.35*dt);ship.rotateX(-sy*1.15*dt);ship.rotateZ(-roll*1.4*dt);
  const boost=(boosting||keys.shift)&&fuel>0;const power=boost?95:(upgraded?52:38);if(boost)fuel=Math.max(0,fuel-7*dt);else fuel=Math.min(100,fuel+.12*dt);
  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion);velocity.addScaledVector(forward,thrust*power*dt);
