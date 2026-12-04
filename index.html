@@ -38,7 +38,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
-<div id="actions"><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+<div id="actions"><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -113,7 +113,7 @@ for(let i=0;i<95;i++){const r=THREE.MathUtils.randFloat(9,34),g=new THREE.Icosah
 const beacons=[];const beaconPositions=[[-280,55,-540],[740,-140,-1220],[-920,360,-2050]];
 beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const orb=mesh(new THREE.IcosahedronGeometry(10,2),new THREE.MeshStandardMaterial({color:0x62e8ff,emissive:0x087ca8,emissiveIntensity:2,metalness:.4,roughness:.2}),g,[0,0,0]);const halo=mesh(new THREE.TorusGeometry(22,1.4,8,48),new THREE.MeshBasicMaterial({color:0x6ceaff}),g,[0,0,0]);halo.rotation.x=.8;const light=new THREE.PointLight(0x40cfff,20,100);g.add(light);beacons.push({group:g,orb,halo,scanned:false,index:i})});
 ship.position.set(station.position.x,station.position.y,station.position.z-82);
-const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
+const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,thrusting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
 function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2300)}
 function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
 function scan(){if(!started)return;const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(n.beacon){say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY')}else say('ALL SIGNALS RECOVERED · RETURN TO STATION')}
@@ -121,12 +121,12 @@ function dock(){if(!started)return;const d=ship.position.distanceTo(station.posi
 // Touch joysticks removed: the ship flies straight automatically.
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
+$('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function update(dt){
  // Gentle, player-controlled forward flight. No automatic acceleration.
  ship.rotation.set(0,0,0);
- const thrust=keys.w||keys.arrowup;
+ const thrust=thrusting||keys.w||keys.arrowup;
  const boost=(boosting||keys.shift)&&fuel>0&&thrust;
  const power=boost?.055:.018;
  if(thrust){velocity.z-=power*dt;if(boost)fuel=Math.max(0,fuel-.7*dt);else fuel=Math.min(100,fuel+.025*dt)}
