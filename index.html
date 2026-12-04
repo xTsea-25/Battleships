@@ -91,6 +91,17 @@ mesh(new THREE.CylinderGeometry(17,17,150,16),stationBlue,station,[0,0,0]).rotat
 mesh(new THREE.BoxGeometry(130,20,22),stationMetal,station,[0,0,0]);
 mesh(new THREE.SphereGeometry(22,24,16),glassMat,station,[0,0,0]);
 for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new THREE.BoxGeometry(44,4,30),stationBlue,station,[Math.cos(a)*82,Math.sin(a)*82,0]).rotation.z=a}for(const side of [-1,1]){mesh(new THREE.BoxGeometry(150,3,5),stationMetal,station,[side*125,0,0]);mesh(new THREE.BoxGeometry(92,3,48),mat(0x123b60,.28,.65),station,[side*205,0,0]);for(let k=-3;k<=3;k++)mesh(new THREE.BoxGeometry(1,3.5,46),mat(0x287da7,.3,.55),station,[side*205+k*12,2,0]);}
+// Enclosed launch hangar: the player begins inside the station, facing the exit.
+const hangar=new THREE.Group();hangar.position.set(0,0,-82);station.add(hangar);
+const bayFloor=mat(0x263e52,.72,.55),bayWall=mat(0x42596b,.62,.62),bayGlow=new THREE.MeshBasicMaterial({color:0x42cfff});
+mesh(new THREE.BoxGeometry(28,1.2,76),bayFloor,hangar,[0,-7,0]);
+mesh(new THREE.BoxGeometry(1.2,15,76),bayWall,hangar,[-14,0,0]);
+mesh(new THREE.BoxGeometry(1.2,15,76),bayWall,hangar,[14,0,0]);
+mesh(new THREE.BoxGeometry(28,1.2,76),bayWall,hangar,[0,7,0]);
+for(const side of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1,68),bayGlow,hangar,[side*12.7,-5.9,0]);for(let z=-27;z<=27;z+=18){mesh(new THREE.BoxGeometry(1.5,1,5),stationMetal,hangar,[side*13.1,6.2,z]);}}
+mesh(new THREE.BoxGeometry(30,1.5,2),stationMetal,hangar,[0,0,37]);
+for(let z=-25;z<=25;z+=12){const lamp=mesh(new THREE.BoxGeometry(3,.18,1.2),bayGlow,hangar,[0,6.1,z]);}
+
 const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<2400;i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2,sizeAttenuation:false,transparent:true,opacity:.88})));
 
@@ -101,7 +112,7 @@ const asteroidGroup=new THREE.Group();scene.add(asteroidGroup);
 for(let i=0;i<95;i++){const r=THREE.MathUtils.randFloat(9,34),g=new THREE.IcosahedronGeometry(r,1);const positions=g.attributes.position;for(let j=0;j<positions.count;j++){const k=THREE.MathUtils.randFloat(.82,1.18);positions.setXYZ(j,positions.getX(j)*k,positions.getY(j)*k,positions.getZ(j)*k)}g.computeVertexNormals();const rock=mesh(g,mat(new THREE.Color().setHSL(.57,THREE.MathUtils.randFloat(.08,.22),THREE.MathUtils.randFloat(.22,.42))),asteroidGroup,[THREE.MathUtils.randFloat(-1250,1250),THREE.MathUtils.randFloat(-650,650),THREE.MathUtils.randFloat(-2100,650)]);rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002)}
 const beacons=[];const beaconPositions=[[-280,55,-540],[740,-140,-1220],[-920,360,-2050]];
 beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const orb=mesh(new THREE.IcosahedronGeometry(10,2),new THREE.MeshStandardMaterial({color:0x62e8ff,emissive:0x087ca8,emissiveIntensity:2,metalness:.4,roughness:.2}),g,[0,0,0]);const halo=mesh(new THREE.TorusGeometry(22,1.4,8,48),new THREE.MeshBasicMaterial({color:0x6ceaff}),g,[0,0,0]);halo.rotation.x=.8;const light=new THREE.PointLight(0x40cfff,20,100);g.add(light);beacons.push({group:g,orb,halo,scanned:false,index:i})});
-const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
+ship.position.set(station.position.x,station.position.y,station.position.z-82);\nconst velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
 function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2300)}
 function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
 function scan(){if(!started)return;const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(n.beacon){say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY')}else say('ALL SIGNALS RECOVERED · RETURN TO STATION')}
