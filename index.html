@@ -32,19 +32,12 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 </head>
 <body>
 <div id="world"></div>
-<div id="screen"><div id="intro" class="glass">
-<div class="eyebrow">A NEW DIMENSION • DEEP SPACE</div><div class="title">BATTLESHIPS</div>
-<div class="sub">The next version is a 3D space exploration prototype. Fly through a real 3D star system, find signal beacons, explore an orbital station, and upgrade your ship.</div>
-<button id="start">ENTER THE 3D UNIVERSE</button>
-<div class="small">MAC: Automatic straight flight · Shift boost · E scan · F dock<br>iPAD: The ship flies straight automatically · BOOST for extra speed</div>
-</div></div>
 <div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
 <div id="actions"><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
-<div id="sticks"><div style="color:#bfeaff;font-size:11px;text-shadow:0 1px 6px #000">STRAIGHT FLIGHT ACTIVE</div></div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -95,8 +88,7 @@ function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTi
 function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
 function scan(){if(!started)return;const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(n.beacon){say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY')}else say('ALL SIGNALS RECOVERED · RETURN TO STATION')}
 function dock(){if(!started)return;const d=ship.position.distanceTo(station.position);if(d<150&&velocity.length()<22){if(!upgraded){upgraded=true;credits+=100;fuel=100;ship.scale.setScalar(1.12);engineGlow.intensity=36;say('DOCKING COMPLETE · EXPLORER II UPGRADE INSTALLED');$('shipname').textContent='EXPLORER II';$('mission').textContent='MISSION: Explore the system with your upgraded ship'}else{fuel=100;credits+=5;say('DOCKED · FUEL RESTORED · +5 CREDITS')}}else say('APPROACH STATION SLOWLY · '+Math.round(d)+' METERS')}
-function stick(id,kid,cb){const base=$(id),knob=$(kid);let active=null;function move(e){const r=base.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,len=Math.hypot(dx,dy),f=len>max?max/len:1,x=dx*f,y=dy*f;knob.style.left=(r.width/2+x)+'px';knob.style.top=(r.height/2+y)+'px';cb(x/max,y/max)}function reset(){active=null;knob.style.left='50%';knob.style.top='50%';cb(0,0)}base.addEventListener('pointerdown',e=>{e.preventDefault();active=e.pointerId;base.setPointerCapture(active);move(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===active)move(e)});['pointerup','pointercancel','lostpointercapture'].forEach(n=>base.addEventListener(n,e=>{if(n==='lostpointercapture'||e.pointerId===active)reset()}))}
-// Joysticks are intentionally removed for straight-flight mode.
+// Touch joysticks removed: the ship flies straight automatically.
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
@@ -118,7 +110,8 @@ function update(dt){
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
 }
 function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04)*60;update(dt);renderer.render(scene,camera)}
-$('start').addEventListener('click',()=>{$('screen').style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()});
+function startGame(){ $('hud').style.display='block'; started=true; clock.start(); say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS'); animate(); }
+startGame();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 camera.position.set(0,8,24);camera.lookAt(0,0,0);renderer.render(scene,camera);
 })();
