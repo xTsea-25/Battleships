@@ -576,7 +576,8 @@ $('shipPreviewCanvas').addEventListener('pointermove',e=>{if(!previewDragging)re
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('shipPreviewCanvas').addEventListener(n,()=>previewDragging=false));
 loadProgress();
 restoreCurrentShipDesign();
-addEventListener('pagehide',saveProgress);
+addEventListener('pagehide',()=>{saveCurrentShipDesign();saveProgress();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveCurrentShipDesign();saveProgress();}});
 setInterval(saveProgress,8000);
 
 // STEP 11: interactive planetary chart with saved custom waypoints.
