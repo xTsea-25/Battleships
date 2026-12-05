@@ -42,6 +42,26 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
  <div id="sticks"><div class="stick" id="moveStick" aria-label="Ship steering joystick"><div class="knob" id="moveKnob"></div><div class="sticklabel">STEER</div></div></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script>
+(function(){
+  const showError = function(message){
+    const sub=document.querySelector('#intro .sub');
+    const button=document.getElementById('start');
+    if(sub) sub.textContent='The game engine did not start: '+String(message).slice(0,220)+' Please reload the page. If it keeps happening, send this message to the game developer.';
+    if(button){button.textContent='GAME DID NOT LOAD';button.disabled=true;}
+  };
+  window.addEventListener('error',function(e){showError(e.message||'A script failed to load');});
+  window.addEventListener('unhandledrejection',function(e){showError(e.reason&&e.reason.message?e.reason.message:e.reason||'A module failed to load');});
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#start')){
+      if(typeof window.startBattleships!=='function'){
+        e.preventDefault();e.stopImmediatePropagation();
+        showError('The 3D flight systems are still unavailable. Check your internet connection and reload.');
+      }
+    }
+  },true);
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
