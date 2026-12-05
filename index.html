@@ -356,14 +356,14 @@ const ring=mesh(new THREE.TorusGeometry(380,3,8,150),new THREE.MeshStandardMater
 
  // STEP 24: HELIOS research outpost, built beside Frost Moon.
  const heliosOutpost=new THREE.Group();heliosOutpost.position.set(-1935,-55,-3225);scene.add(heliosOutpost);
- const outpostDeck=mat(0x536d7d,.55,.72),outpostGlass=new THREE.MeshPhysicalMaterial({color:0x70c8e8,roughness:.16,metalness:.25,transparent:true,opacity:.58});
+ const outpostDeck=mat(0x536d7d,.55,.72),outpostMetal=mat(0x778b9b,.48,.78),outpostBlue=mat(0x28617d,.38,.7),outpostGlass=new THREE.MeshPhysicalMaterial({color:0x70c8e8,roughness:.16,metalness:.25,transparent:true,opacity:.58});
  mesh(new THREE.CylinderGeometry(66,72,9,12),outpostDeck,heliosOutpost,[0,0,0]);
- mesh(new THREE.CylinderGeometry(30,38,22,12),stationMetal,heliosOutpost,[0,13,0]);
+ mesh(new THREE.CylinderGeometry(30,38,22,12),outpostMetal,heliosOutpost,[0,13,0]);
  mesh(new THREE.SphereGeometry(27,24,16),outpostGlass,heliosOutpost,[0,35,0]).scale.set(1.25,.8,1);
  for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(new THREE.BoxGeometry(5,4,30),outpostDeck,heliosOutpost,[Math.cos(a)*48,5,Math.sin(a)*48]).rotation.y=-a;}
  const outpostLamp=mat(0x66dfff,.25,.1,0x39caff,2);
  for(let i=0;i<8;i++){const a=i*Math.PI/4;mesh(new THREE.SphereGeometry(2.5,10,8),outpostLamp,heliosOutpost,[Math.cos(a)*63,7,Math.sin(a)*63]);}
- mesh(new THREE.BoxGeometry(12,5,20),stationBlue,heliosOutpost,[0,6,-82]);
+ mesh(new THREE.BoxGeometry(12,5,20),outpostBlue,heliosOutpost,[0,6,-82]);
  const outpostBeacon=mesh(new THREE.CylinderGeometry(2,2,38,10),outpostLamp,heliosOutpost,[0,35,-82]);
  const outpostSamples=[];
  // STEP 25: three recoverable research sample pods around the outpost.
