@@ -149,10 +149,10 @@ function update(dt){
  const boost=(boosting||keys.shift)&&fuel>0&&thrust;
  const power=boost?.055:.018;
  if(thrust){velocity.z-=power*dt;if(boost)fuel=Math.max(0,fuel-.7*dt);else fuel=Math.min(100,fuel+.025*dt)}
- velocity.x+=(steer.x*.006+(keys.arrowright? .006:0)+(keys.arrowleft?-.006:0))*dt;
- velocity.y+=(-steer.y*.006+(keys.arrowup? .002:0)+(keys.arrowdown?-.006:0))*dt;
- velocity.x*=Math.pow(.91,dt);velocity.y*=Math.pow(.91,dt);
  else fuel=Math.min(100,fuel+.025*dt);
+ velocity.x+=(steer.x*.006+(keys.arrowright?.006:0)+(keys.arrowleft?-.006:0))*dt;
+ velocity.y+=(-steer.y*.006+(keys.arrowdown?.006:0)+(keys.arrowup?-.006:0))*dt;
+ velocity.x*=Math.pow(.91,dt);velocity.y*=Math.pow(.91,dt);
  if(keys[' '])velocity.multiplyScalar(Math.pow(.78,dt));else velocity.multiplyScalar(Math.pow(.985,dt));
  const max=boost?.9:.32;if(velocity.length()>max)velocity.setLength(max);
  ship.position.addScaledVector(velocity,dt);
