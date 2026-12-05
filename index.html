@@ -13,6 +13,7 @@ canvas{display:block;width:100%;height:100%}#world{position:fixed;inset:0}#hud{p
 #mission{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:10px 16px;text-align:center;font-size:12px;max-width:45vw}
 #right{position:absolute;right:12px;top:12px;padding:9px 12px;text-align:right;font-size:11px}
 #actions{position:absolute;right:14px;top:100px;display:flex;gap:7px;pointer-events:auto;flex-direction:column}
+#openBuilder{background:linear-gradient(180deg,#287ca9,#123858);border:2px solid #8be0ff;box-shadow:0 0 18px #36baff66;font-size:11px}
 button{color:#eaf7ff;background:linear-gradient(180deg,#17466a,#0a1c32);border:1px solid #71caff88;border-radius:12px;font-weight:800;font-size:12px;padding:12px 14px;box-shadow:0 4px 14px #0008;touch-action:none}
 button:active,.held{background:#1e6490;transform:scale(.96)}
 #sticks{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
@@ -62,7 +63,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
-<div id="actions"><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+<div id="actions"><button id="openBuilder">🚀 BUILD YOUR OWN ROCKET</button><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
  <div id="sticks"><div class="stick" id="moveStick" aria-label="Ship steering joystick"><div class="knob" id="moveKnob"></div><div class="sticklabel">STEER</div></div></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -238,7 +239,9 @@ function releaseStick(e){if(stickPointer===e.pointerId){stickPointer=null;steer.
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
-$('buildShip').addEventListener('click',()=>{$('builder').style.display='flex';});
+const openShipBuilder=()=>{$('builder').style.display='flex';};
+$('buildShip').addEventListener('click',openShipBuilder);
+$('openBuilder').addEventListener('click',openShipBuilder);
 $('builderCancel').addEventListener('click',()=>{$('builder').style.display='none';});
 $('builderApply').addEventListener('click',()=>{applyShipBuild();$('builder').style.display='none';say('SHIP DESIGN SAVED · '+$('shipname').textContent);});
 ['buildColor','buildBody','buildWings','buildEngines'].forEach(id=>$(id).addEventListener('change',()=>{const labels={buildColor:'HULL COLOR',buildBody:'BODY',buildWings:'WINGS',buildEngines:'ENGINES'};$('builderPreview').textContent='PREVIEW UPDATED · '+labels[id];}));
