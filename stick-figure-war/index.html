@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827"><title>Stick Figure War</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation}#game{display:block;width:100%;height:100%;background:#101827}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px; padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pill{background:#172338eF;border:1px solid #40516a;border-radius:14px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 5px 20px #0005}.health{height:8px;background:#3a4658;border-radius:8px;overflow:hidden;width:min(30vw,180px);margin-top:5px}.health span{display:block;height:100%;background:#58d68d;width:100%}.bottom{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto}.action{border:1px solid #58708f;border-radius:14px;padding:12px 14px;background:linear-gradient(#263b59,#17263d);color:white;font-weight:850;font-size:13px;min-width:90px;box-shadow:0 5px 0 #0b1422;touch-action:manipulation}.action:active{transform:translateY(3px);box-shadow:0 2px 0 #0b1422}.action:disabled{opacity:.42}.action small{display:block;color:#a9c3e2;font-size:10px;font-weight:600;margin-top:2px}.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0a1322eF,#152b45e8);text-align:center}.panel{max-width:520px;width:100%;padding:28px 22px;border:1px solid #536b89;border-radius:24px;background:linear-gradient(160deg,#1c304b,#111c2e);box-shadow:0 25px 90px #0009}.panel h1{font-size:clamp(34px,8vw,58px);line-height:.95;margin:0 0 12px;letter-spacing:-2px}.panel p{color:#b9c9dc;line-height:1.5}.primary{border:0;border-radius:14px;padding:15px 28px;background:linear-gradient(90deg,#3a9bff,#5bd4c1);color:#071321;font-size:17px;font-weight:950;margin-top:10px}.hidden{display:none!important}#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:#101c2deF;border:1px solid #6b86a7;border-radius:12px;padding:9px 14px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+ <div class="top">
+  <div class="pill">🔵 BLUE BASE<div class="health"><span id="bluebar"></span></div><div id="bluehp">100 / 100</div></div>
+  <div class="pill" style="text-align:center">WAVE <span id="wave">1</span><br>🪙 <span id="coins">150</span></div>
+  <div class="pill" style="text-align:right">🔴 RED BASE<div class="health"><span id="redbar" style="background:#ff6677"></span></div><div id="redhp">100 / 100</div></div>
+ </div>
+ <div class="bottom">
+  <button class="action" id="sword">⚔️ Recruit<br>Runner <small>50 coins</small></button>
+  <button class="action" id="archer">🏹 Recruit<br>Archer <small>75 coins</small></button>
+  <button class="action" id="heavy">🛡️ Recruit<br>Guardian <small>100 coins</small></button>
+  <button class="action" id="upgrade">⬆️ Base<br>Upgrade <small>120 coins</small></button>
+ </div>
+</div>
+<div id="toast"></div>
+<div id="menu" class="overlay"><div class="panel"><div style="font-size:42px">⚔️</div><h1>STICK FIGURE<br><span style="color:#65c7ff">WAR</span></h1><p>Lead the blue team, recruit your squad, protect your base, and push back the red team. Smooth 2D battles. No grids. No purchases.</p><p><b>How to play:</b> Recruit units with coins. Your team moves and battles automatically. Defeat the red base to win each wave.</p><button class="primary" id="play">START BATTLE</button></div></div>
+<div id="end" class="overlay hidden"><div class="panel"><div style="font-size:42px" id="endicon">🏆</div><h1 id="endtitle">VICTORY!</h1><p id="endtext">Your team won the battle.</p><button class="primary" id="again">NEXT BATTLE</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,units=[],particles=[],coins=150,wave=1,blueHP=100,redHP=100,playing=false,last=0,spawn=0,enemySpawn=2,baseLevel=1,toastTimer=0;
+const $=id=>document.getElementById(id);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function notify(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1300)}
+function addUnit(team,type){const data={runner:{hp:42,speed:52,damage:10,range:27,rate:.8,cost:50,r:11},archer:{hp:30,speed:35,damage:8,range:145,rate:1.35,cost:75,r:10},guardian:{hp:100,speed:24,damage:19,range:30,rate:1.25,cost:100,r:15}}[type];units.push({team,type,x:team==='blue'?110:W-110,y:ground(),hp:data.hp,max:data.hp,speed:data.speed,damage:data.damage,range:data.range,rate:data.rate,cool:Math.random()*.5,r:data.r,walk:Math.random()*6})}
+function ground(){return Math.max(180,H*.68)}
+function recruit(type){const cost={runner:50,archer:75,guardian:100}[type];if(coins<cost){notify('Not enough coins yet');return}coins-=cost;addUnit('blue',type);sync()}
+$('sword').onclick=()=>recruit('runner');$('archer').onclick=()=>recruit('archer');$('heavy').onclick=()=>recruit('guardian');
+$('upgrade').onclick=()=>{if(coins<120){notify('Need 120 coins to upgrade');return}coins-=120;baseLevel++;blueHP=Math.min(100+baseLevel*20,blueHP+25);notify('Blue base upgraded!');sync()};
+function sync(){$('coins').textContent=coins;$('wave').textContent=wave;$('bluehp').textContent=Math.max(0,Math.ceil(blueHP))+' / '+(100+baseLevel*20);$('redhp').textContent=Math.max(0,Math.ceil(redHP))+' / '+(100+wave*15);$('bluebar').style.width=Math.max(0,blueHP/(100+baseLevel*20)*100)+'%';$('redbar').style.width=Math.max(0,redHP/(100+wave*15)*100)+'%';for(const id of ['sword','archer','heavy','upgrade'])$(id).disabled=coins<({sword:50,archer:75,heavy:100,upgrade:120}[id])}
+function start(){units=[];particles=[];coins=150;wave=1;baseLevel=1;blueHP=100;redHP=100;playing=true;spawn=0;enemySpawn=2;for(let i=0;i<3;i++)addUnit('blue','runner');$('menu').classList.add('hidden');$('end').classList.add('hidden');$('hud').classList.remove('hidden');sync();last=performance.now();requestAnimationFrame(loop)}
+$('play').onclick=start;$('again').onclick=()=>{wave++;start();};
+function burst(x,y,color){for(let i=0;i<5;i++)particles.push({x,y,vx:(Math.random()-.5)*80,vy:-Math.random()*65,life:.35,color})}
+function update(dt){spawn+=dt;enemySpawn-=dt;if(enemySpawn<=0){addUnit('red',Math.random()<.55?'runner':Math.random()<.5?'archer':'guardian');enemySpawn=Math.max(1.6,5-wave*.25)}if(spawn>5){coins+=10;spawn=0}
+ for(const u of units){if(u.hp<=0)continue;const dir=u.team==='blue'?1:-1;const enemies=units.filter(v=>v.team!==u.team&&v.hp>0&&Math.abs(v.x-u.x)<u.range+v.r+u.r&&Math.abs(v.y-u.y)<28).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const enemy=enemies[0];const baseX=u.team==='blue'?W-48:48;const baseDist=Math.abs(baseX-u.x);
+ if(enemy){u.cool-=dt;if(u.cool<=0){enemy.hp-=u.damage;u.cool=u.rate;burst(enemy.x,enemy.y-18,u.team==='blue'?'#70c9ff':'#ff7888')}}else if(baseDist<=u.range+12){u.cool-=dt;if(u.cool<=0){if(u.team==='blue')redHP-=u.damage;else blueHP-=u.damage;u.cool=u.rate;burst(baseX,ground()-55,u.team==='blue'?'#70c9ff':'#ff7888')}}else{u.x+=dir*u.speed*dt;u.walk+=dt*9}}
+ units=units.filter(u=>u.hp>0&&u.x>-30&&u.x<W+30);
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+ if(redHP<=0){playing=false;coins+=75;sync();$('endicon').textContent='🏆';$('endtitle').textContent='VICTORY!';$('endtext').textContent='The red base is defeated. You earned 75 bonus coins.';$('again').textContent='NEXT WAVE';$('end').classList.remove('hidden')}
+ if(blueHP<=0){playing=false;sync();$('endicon').textContent='🛡️';$('endtitle').textContent='BASE LOST';$('endtext').textContent='Your base needs rebuilding. Try a different squad.';$('again').textContent='TRY AGAIN';$('end').classList.remove('hidden')}
+ sync()}
+function stick(u){const blue=u.team==='blue',c=blue?'#62c5ff':'#ff6578',dir=blue?1:-1,y=u.y;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=u.type==='guardian'?5:3.5;const bob=Math.sin(u.walk)*2;ctx.beginPath();ctx.arc(u.x,y-38+bob,7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(u.x,y-30+bob);ctx.lineTo(u.x,y-13);ctx.moveTo(u.x,y-25);ctx.lineTo(u.x+dir*10,y-17);ctx.moveTo(u.x,y-25);ctx.lineTo(u.x-dir*9,y-17);ctx.moveTo(u.x,y-13);ctx.lineTo(u.x+dir*8,y);ctx.moveTo(u.x,y-13);ctx.lineTo(u.x-dir*7,y);ctx.stroke();if(u.type==='archer'){ctx.strokeStyle='#f3d18b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(u.x+dir*9,y-17);ctx.lineTo(u.x+dir*20,y-26);ctx.stroke()}else if(u.type==='guardian'){ctx.fillStyle='#d8e6f5';ctx.fillRect(u.x-dir*14-4,y-29,8,14)}ctx.fillStyle='#fff';ctx.fillRect(u.x-12,y-53,24,3);ctx.fillStyle=blue?'#61c8ff':'#ff697b';ctx.fillRect(u.x-12,y-53,24*Math.max(0,u.hp/u.max),3)}
+function draw(){ctx.clearRect(0,0,W,H);const g=ground();const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,'#15243a');sky.addColorStop(1,'#293d56');ctx.fillStyle=sky;ctx.fillRect(0,0,W,g);ctx.fillStyle='#334e48';ctx.fillRect(0,g,W,H-g);ctx.fillStyle='#526b55';ctx.fillRect(0,g,W,5);
+ // distant hills and simple silhouettes, deliberately no grid pattern
+ ctx.fillStyle='#20384a';ctx.beginPath();ctx.moveTo(0,g);for(let x=0;x<=W+60;x+=60)ctx.lineTo(x,g-35-Math.sin(x*.012)*18);ctx.lineTo(W,g);ctx.fill();
+ for(const [x,color,label,hp,max] of [[30,'#399ee9','BLUE',blueHP,100+baseLevel*20],[W-30,'#e64d65','RED',redHP,100+wave*15]]){ctx.fillStyle=color;ctx.fillRect(x-13,g-88,26,88);ctx.fillRect(x-19,g-88,38,10);ctx.fillStyle='#dce9f7';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(label,x,g-98);ctx.fillStyle='#172438';ctx.fillRect(x-21,g-78,42,4);ctx.fillStyle=color;ctx.fillRect(x-21,g-78,42*Math.max(0,hp/max),4)}
+ units.forEach(stick);for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/.35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle='#e3edf8';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('BLUE TEAM',W*.25,g+30);ctx.fillText('RED TEAM',W*.75,g+30)}
+function loop(t){if(!playing)return;const dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();if(playing)requestAnimationFrame(loop)}
+draw();
+})();
+</script>
+</body></html>
