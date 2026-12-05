@@ -162,28 +162,34 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(firstError){try{renderer=new THREE.WebGLRenderer({antialias:false,stencil:false,failIfMajorPerformanceCaveat:false});}catch(secondError){const message='This device could not create a WebGL graphics context. Try closing other tabs and reloading.';const sub=document.querySelector('#intro .sub');if(sub)sub.textContent=message;const start=document.getElementById('start');if(start){start.textContent='GRAPHICS UNAVAILABLE';start.disabled=true;}throw secondError;}}const isMobileDevice=matchMedia('(max-width: 800px)').matches||/iPad|iPhone|iPod/.test(navigator.userAgent);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=!isMobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;world.appendChild(renderer.domElement);
-// Cinematic bloom is optional: if post-processing fails, keep the basic 3D game running.
+// Cinematic effects are optional and load in the background.
+// The basic renderer can start immediately even if these extra files are slow or unavailable.
 let composer=null;
-try{
- composer=new EffectComposer(renderer);
- composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));
- composer.addPass(new RenderPass(scene,camera));
- const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);
- composer.addPass(bloomPass);
-}catch(graphicsEffectError){
- console.warn('BATTLESHIPS: cinematic effects unavailable; using basic renderer.',graphicsEffectError);
- composer=null;
-}
 function renderMainScene(){if(composer)composer.render();else renderer.render(scene,camera);}
+Promise.all([
+ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js'),
+ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js'),
+ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js')
+]).then(([composerModule,renderModule,bloomModule])=>{
+ try{
+  const nextComposer=new composerModule.EffectComposer(renderer);
+  nextComposer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));
+  nextComposer.addPass(new renderModule.RenderPass(scene,camera));
+  const bloomPass=new bloomModule.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);
+  nextComposer.addPass(bloomPass);
+  composer=nextComposer;
+ }catch(graphicsEffectError){
+  console.warn('BATTLESHIPS: cinematic effects unavailable; using basic renderer.',graphicsEffectError);
+ }
+}).catch(graphicsImportError=>{
+ console.warn('BATTLESHIPS: optional cinematic effects did not load; using basic renderer.',graphicsImportError);
+});
 scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.5));
 const sun=new THREE.DirectionalLight(0xffe6c4,3.1);sun.position.set(-500,800,300);sun.castShadow=!isMobileDevice;sun.shadow.mapSize.set(isMobileDevice?512:1024,isMobileDevice?512:1024);sun.shadow.camera.left=-900;sun.shadow.camera.right=900;sun.shadow.camera.top=900;sun.shadow.camera.bottom=-900;sun.shadow.bias=-.00018;sun.shadow.radius=3;scene.add(sun);
 const fill=new THREE.PointLight(0x3c9dff,1800,1800);fill.position.set(200,120,400);scene.add(fill);
