@@ -45,7 +45,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 </head>
 <body>
 <div id="world"></div>
-<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">Your Explorer-class ship is waiting in the orbital hangar. Launch into the Lost Frontier, discover distant worlds, and investigate unknown signals.</div><button id="start">PLAY</button><br><button id="buildShip">🚀 BUILD YOUR ROCKET SHIP</button><div class="small">FLIGHT SYSTEMS READY · YOUR SHIP, YOUR DESIGN</div></div></div>
+<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">FREE TO PLAY · Your Explorer-class ship is waiting in the orbital hangar. Launch into the Lost Frontier, discover distant worlds, and investigate unknown signals.</div><button id="start">PLAY</button><br><button id="buildShip">🚀 BUILD YOUR ROCKET SHIP</button><div class="small">FREE GAME · NO PURCHASE REQUIRED · YOUR SHIP, YOUR DESIGN</div></div></div>
 <div id="builder"><div id="builderPanel" class="glass">
  <div class="eyebrow">ORBITAL SHIPYARD · DESIGN BAY</div><h2>BUILD YOUR ROCKET</h2>
  <p class="builderIntro">Make it yours. Change the hull, wings, engines and ship name, then save your design.</p>
@@ -240,11 +240,17 @@ beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);s
 const aliens=[];
 [[-980,110,-980],[1120,-260,-1780],[260,520,-2480]].forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const skin=new THREE.MeshStandardMaterial({color:[0x70b88b,0x8b9de0,0xc18bd8][i],roughness:.48,metalness:.08,emissive:[0x164a32,0x252c68,0x51245c][i],emissiveIntensity:.35});mesh(new THREE.SphereGeometry(8,24,18),skin,g,[0,0,0],[.72,1.05,.48]);mesh(new THREE.SphereGeometry(6,24,18),skin,g,[0,9,-1],[.82,.78,.72]);const eyes=new THREE.MeshBasicMaterial({color:0x07121c});for(const side of [-1,1]){mesh(new THREE.SphereGeometry(1.25,16,12),eyes,g,[side*3.1,10.2,-6.1]);const arm=mesh(new THREE.CapsuleGeometry(1.25,8,4,8),skin,g,[side*7,-1,-.2]);arm.rotation.z=side*.28;const leg=mesh(new THREE.CapsuleGeometry(1.4,7,4,8),skin,g,[side*3,-9,0]);leg.rotation.z=side*.12}mesh(new THREE.CylinderGeometry(.35,.55,5,10),skin,g,[0,15,0]);mesh(new THREE.SphereGeometry(1.3,16,12),new THREE.MeshBasicMaterial({color:0x8dfff0}),g,[0,17.8,0]);const aura=mesh(new THREE.TorusGeometry(15,.65,8,40),new THREE.MeshBasicMaterial({color:0x8dfff0,transparent:true,opacity:.8}),g,[0,-12,0]);aura.rotation.x=Math.PI/2;g.userData.aura=aura;g.userData.phase=i*2;const lamp=new THREE.PointLight(0x70ffd5,18,95);g.add(lamp);aliens.push({group:g,scanned:false,index:i})});
 ship.position.set(station.position.x,station.position.y,station.position.z-82);
-const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,data=0,credits=0,upgraded=false,boosting=false,thrusting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
+const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,maxFuel=100,data=0,credits=0,upgraded=false,engineUpgrade=0,tankUpgrade=0,boosting=false,thrusting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
+const SAVE_KEY='battleships-save-v1';
+function saveProgress(){try{const state={fuel,maxFuel,data,credits,upgraded,engineUpgrade,tankUpgrade,missionDone,position:ship.position.toArray(),beacons:beacons.map(b=>b.scanned),aliens:aliens.map(a=>a.scanned),ship:{name:$('buildName').value,color:$('buildColor').value,body:$('buildBody').value,wings:$('buildWings').value,engines:$('buildEngines').value},mission:$('mission').textContent};localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function loadProgress(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const v=JSON.parse(raw);if(!v||typeof v!=='object')return;fuel=Number.isFinite(v.fuel)?v.fuel:100;maxFuel=Number.isFinite(v.maxFuel)?v.maxFuel:100;data=Number.isFinite(v.data)?v.data:0;credits=Number.isFinite(v.credits)?v.credits:0;upgraded=!!v.upgraded;engineUpgrade=Math.max(0,Math.min(2,Number(v.engineUpgrade)||0));tankUpgrade=Math.max(0,Math.min(2,Number(v.tankUpgrade)||0));missionDone=!!v.missionDone;if(Array.isArray(v.position)&&v.position.length===3&&v.position.every(Number.isFinite))ship.position.fromArray(v.position);if(Array.isArray(v.beacons))beacons.forEach((b,i)=>{b.scanned=!!v.beacons[i];b.group.visible=!b.scanned});if(Array.isArray(v.aliens))aliens.forEach((a,i)=>{a.scanned=!!v.aliens[i];a.group.visible=!a.scanned});if(v.ship){$('buildName').value=String(v.ship.name||'EXPLORER I').slice(0,22);['color','body','wings','engines'].forEach(k=>{const el=$('build'+k[0].toUpperCase()+k.slice(1));if(el&&Array.from(el.options).some(o=>o.value===v.ship[k]))el.value=v.ship[k];});}if(typeof v.mission==='string')$('mission').textContent=v.mission;applyShipBuild();$('shipname').textContent=$('buildName').value.toUpperCase();$('fuel').textContent=Math.round(fuel/maxFuel*100);$('data').textContent=data+'/3';$('credits').textContent=credits;}catch(e){}}
+loadProgress();
+addEventListener('pagehide',saveProgress);
+setInterval(saveProgress,8000);
 function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2300)}
 function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
-function scan(){if(!started)return;let alien=null,ad=Infinity;for(const a of aliens){if(a.scanned)continue;const d=ship.position.distanceTo(a.group.position);if(d<ad){ad=d;alien=a}}if(alien&&ad<170){alien.scanned=true;alien.group.visible=false;data++;credits+=75;say('ALIEN LIFEFORM DISCOVERED · +75 CREDITS');$('mission').textContent='ALIEN CONTACTS: '+aliens.filter(a=>!a.scanned).length+' undiscovered'}else{const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(alien)say('ALIEN LIFEFORM DETECTED · '+Math.round(ad)+' METERS AWAY');else if(n.beacon)say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY');else say('NO UNDISCOVERED SIGNALS NEARBY · EXPLORE FURTHER')}}
-function dock(){if(!started)return;const d=ship.position.distanceTo(station.position);if(d<150&&velocity.length()<22){if(!upgraded){upgraded=true;credits+=100;fuel=100;ship.scale.setScalar(1.12);engineGlow.intensity=36;say('DOCKING COMPLETE · EXPLORER II UPGRADE INSTALLED');$('shipname').textContent='EXPLORER II';$('mission').textContent='MISSION: Explore the system with your upgraded ship'}else{fuel=100;credits+=5;say('DOCKED · FUEL RESTORED · +5 CREDITS')}}else say('APPROACH STATION SLOWLY · '+Math.round(d)+' METERS')}
+function scan(){if(!started)return;let alien=null,ad=Infinity;for(const a of aliens){if(a.scanned)continue;const d=ship.position.distanceTo(a.group.position);if(d<ad){ad=d;alien=a}}if(alien&&ad<170){alien.scanned=true;alien.group.visible=false;data++;credits+=75;say('ALIEN LIFEFORM DISCOVERED · +75 CREDITS');$('mission').textContent='ALIEN CONTACTS: '+aliens.filter(a=>!a.scanned).length+' undiscovered'}else{const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data>=3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(alien)say('ALIEN LIFEFORM DETECTED · '+Math.round(ad)+' METERS AWAY');else if(n.beacon)say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY');else say('NO UNDISCOVERED SIGNALS NEARBY · EXPLORE FURTHER')}saveProgress();}
+function dock(){if(!started)return;const d=ship.position.distanceTo(station.position);if(d<150&&velocity.length()<22){if(!upgraded){upgraded=true;credits+=100;fuel=maxFuel;ship.scale.setScalar(1.12);engineGlow.intensity=36;say('DOCKING COMPLETE · EXPLORER II INSTALLED · +100 CREDITS');$('shipname').textContent='EXPLORER II';$('mission').textContent='MISSION: Explore the system · Dock again to buy upgrades'}else if(engineUpgrade<2&&credits>=150){credits-=150;engineUpgrade++;say('ENGINE UPGRADE '+engineUpgrade+'/2 INSTALLED · +18% FLIGHT POWER');}else if(tankUpgrade<2&&credits>=100){credits-=100;tankUpgrade++;maxFuel+=25;fuel=maxFuel;say('FUEL TANK UPGRADE '+tankUpgrade+'/2 · CAPACITY '+maxFuel);}else{fuel=maxFuel;credits+=5;say('DOCKED · FUEL RESTORED · +5 CREDITS');}saveProgress();}else say('APPROACH STATION SLOWLY · '+Math.round(d)+' METERS')}
 // Left-thumb virtual stick gently steers without spinning the ship.
 const stick=$('moveStick'),knob=$('moveKnob');let stickPointer=null;
 function moveStickAt(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,lim=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,lim/len);steer.x=dx*k/lim;steer.y=dy*k/lim;knob.style.left=(50+steer.x*34)+'%';knob.style.top=(50+steer.y*34)+'%'}
@@ -266,7 +272,7 @@ const openShipBuilder=()=>{startSpaceMusic();builderOpen=true;$('screen').style.
 $('buildShip').addEventListener('click',openShipBuilder);
 $('openBuilder').addEventListener('click',openShipBuilder);
 $('builderCancel').addEventListener('click',closeShipBuilder);
-$('builderApply').addEventListener('click',()=>{applyShipBuild();closeShipBuilder();say('🟢 ✔ SHIP DESIGN SAVED · '+$('shipname').textContent);});
+$('builderApply').addEventListener('click',()=>{applyShipBuild();saveProgress();closeShipBuilder();say('🟢 ✔ SHIP DESIGN SAVED · '+$('shipname').textContent);});
 function updateBuilderPreview(){const body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;$('previewCaption').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase()+' · '+body.toUpperCase()+' BODY / '+wings.toUpperCase()+' WINGS / '+engines.toUpperCase()+' ENGINES';if(builderOpen)applyShipBuild();}
 document.querySelectorAll('.partCard[data-target]').forEach(card=>card.addEventListener('click',()=>{const target=$(card.dataset.target);target.value=card.dataset.value;document.querySelectorAll('.partCard[data-target="'+card.dataset.target+'"]').forEach(item=>item.classList.toggle('selected',item===card));updateBuilderPreview();}));
 ['buildColor','buildName'].forEach(id=>$(id).addEventListener('input',updateBuilderPreview));
@@ -309,15 +315,15 @@ function update(dt){
  ship.rotation.x=THREE.MathUtils.clamp(ship.rotation.x,-1.15,1.15);
  const thrust=thrusting||keys.w;
  const boost=(boosting||keys.shift)&&fuel>0&&thrust;
- const power=boost?.055:.018;
+ const power=(boost?.055:.018)*(1+engineUpgrade*.18);
  if(thrust){
    const forward=new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion);
    velocity.addScaledVector(forward,power*dt);
    if(boost)fuel=Math.max(0,fuel-.7*dt);
-   else fuel=Math.min(100,fuel+.025*dt);
- }else fuel=Math.min(100,fuel+.025*dt);
+   else fuel=Math.min(maxFuel,fuel+.025*dt);
+ }else fuel=Math.min(maxFuel,fuel+.025*dt);
  velocity.multiplyScalar(Math.pow(keys[' ']?.78:.985,dt));
- const max=boost?.9:.32;if(velocity.length()>max)velocity.setLength(max);
+ const max=(boost?.9:.32)*(1+engineUpgrade*.18);if(velocity.length()>max)velocity.setLength(max);
  const nextPosition=ship.position.clone().addScaledVector(velocity,dt);
  if(blockedAt(nextPosition)){
    // Stop at the surface instead of allowing the ship to pass through it.
@@ -333,7 +339,7 @@ function update(dt){
  camera.position.copy(ship.position).add(camOffset);
  const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);
  camera.lookAt(look);
- $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel);$('data').textContent=data+'/3';$('credits').textContent=credits;
+ $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel/maxFuel*100);$('data').textContent=data+'/3';$('credits').textContent=credits;
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
 }
 let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();}composer.render();};requestAnimationFrame(frame)}
