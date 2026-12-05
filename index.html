@@ -27,12 +27,36 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 .sub{color:#b7cde0;line-height:1.65;font-size:14px;margin:12px auto 20px;max-width:460px}
 #start{padding:15px 28px;font-size:14px;letter-spacing:.12em;background:linear-gradient(90deg,#126b9d,#194c83)}
 .small{font-size:11px;color:#83a4bf;margin-top:15px;line-height:1.7}
+#buildShip{margin:8px 6px 0;padding:13px 20px;background:linear-gradient(180deg,#253e58,#101d31)}
+#builder{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:14px;background:#020611d9;backdrop-filter:blur(10px)}
+#builderPanel{width:min(520px,96vw);max-height:92vh;overflow:auto;padding:22px;text-align:left}
+#builderPanel h2{margin:0 0 5px;font-size:25px;letter-spacing:.08em}
+.builderIntro{color:#a9c6dc;font-size:13px;margin:0 0 16px}
+.builderGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.builderField{display:flex;flex-direction:column;gap:6px;color:#a9c6dc;font-size:11px;font-weight:800;letter-spacing:.08em}
+.builderField input,.builderField select{width:100%;min-width:0;padding:12px;border-radius:9px;border:1px solid #6bbdff66;background:#0b1b2d;color:#eaf5ff;font-size:14px}
+.builderActions{display:flex;gap:10px;margin-top:18px}.builderActions button{flex:1}
+#builderPreview{height:105px;border:1px solid #5aaee866;border-radius:10px;margin:12px 0;background:radial-gradient(ellipse,#1d5275,#071323 70%);display:flex;align-items:center;justify-content:center;color:#8bdcff;font-size:12px;letter-spacing:.18em}
+@media(max-width:480px){.builderGrid{grid-template-columns:1fr 1fr}#builderPanel{padding:17px}}
 @media(max-width:650px){#mission{top:108px;max-width:65vw;font-size:10px}#stats{font-size:10px;min-width:140px}#right{font-size:9px}#actions{top:165px;right:9px}button{padding:10px;font-size:10px}.stick{width:108px;height:108px}.knob{width:46px;height:46px}#sticks{padding:0 10px;bottom:19px}}
 </style>
 </head>
 <body>
 <div id="world"></div>
-<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">Your Explorer-class ship is waiting in the orbital hangar. Launch into the Lost Frontier, discover distant worlds, and investigate unknown signals.</div><button id="start">PLAY</button><div class="small">FLIGHT SYSTEMS READY · EXPLORER CLASS VESSEL</div></div></div>
+<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">Your Explorer-class ship is waiting in the orbital hangar. Launch into the Lost Frontier, discover distant worlds, and investigate unknown signals.</div><button id="start">PLAY</button><br><button id="buildShip">🚀 BUILD YOUR ROCKET SHIP</button><div class="small">FLIGHT SYSTEMS READY · YOUR SHIP, YOUR DESIGN</div></div></div>
+<div id="builder"><div id="builderPanel" class="glass">
+ <div class="eyebrow">ORBITAL SHIPYARD · DESIGN BAY</div><h2>BUILD YOUR ROCKET</h2>
+ <p class="builderIntro">Make it yours. Change the hull, wings, engines and ship name, then save your design.</p>
+ <div id="builderPreview">YOUR SHIP · LIVE PREVIEW</div>
+ <div class="builderGrid">
+  <label class="builderField">SHIP NAME<input id="buildName" maxlength="22" value="EXPLORER I"></label>
+  <label class="builderField">HULL COLOR<select id="buildColor"><option value="silver">Titanium silver</option><option value="blue">Deep-space blue</option><option value="red">Crimson red</option><option value="gold">Solar gold</option><option value="white">Arctic white</option><option value="green">Emerald green</option></select></label>
+  <label class="builderField">ROCKET BODY<select id="buildBody"><option value="balanced">Explorer · balanced</option><option value="heavy">Heavy lifter · bulky</option><option value="sleek">Interceptor · sleek</option></select></label>
+  <label class="builderField">WING DESIGN<select id="buildWings"><option value="swept">Swept wings</option><option value="wide">Wide wings</option><option value="compact">Compact wings</option></select></label>
+  <label class="builderField">ENGINE SETUP<select id="buildEngines"><option value="standard">Standard engines</option><option value="boost">Twin booster rockets</option><option value="power">High-power engines</option></select></label>
+ </div>
+ <div class="builderActions"><button id="builderCancel">BACK</button><button id="builderApply">SAVE MY SHIP</button></div>
+ </div></div>
 <div id="loading" style="display:none;position:fixed;inset:0;z-index:5;background:#020611;align-items:center;justify-content:center;text-align:center;color:#d9f3ff;font-weight:800;letter-spacing:.2em"><div><div style="font-size:clamp(24px,6vw,42px);text-shadow:0 0 24px #3abaff">BATTLESHIPS</div><div style="font-size:11px;color:#83b9d7;margin-top:18px">INITIALIZING FLIGHT SYSTEMS</div><div style="width:220px;height:3px;background:#18334a;margin:18px auto;overflow:hidden"><div id="loadbar" style="height:100%;width:0;background:#55caff;transition:width .65s ease"></div></div></div></div><div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
@@ -86,7 +110,7 @@ function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material
 mesh(new THREE.SphereGeometry(1,48,32),hullMat,ship,[0,0,.15],[.78,.62,2.55]);
 mesh(new THREE.ConeGeometry(.76,2.35,48,1),brightMetal,ship,[0,0,-2.05]).rotation.x=-Math.PI/2;
 const wingShape=new THREE.Shape();wingShape.moveTo(0,-2.65);wingShape.lineTo(4.25,1.05);wingShape.lineTo(4.55,1.95);wingShape.lineTo(1.05,.92);wingShape.lineTo(0,1.18);wingShape.lineTo(-1.05,.92);wingShape.lineTo(-4.55,1.95);wingShape.lineTo(-4.25,1.05);wingShape.closePath();
-const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:.16,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.07,curveSegments:12});wingGeo.computeVertexNormals();mesh(wingGeo,hullMat,ship,[0,-.22,0]).rotation.x=Math.PI/2;
+const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:.16,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.07,curveSegments:12});wingGeo.computeVertexNormals();const wingMesh=mesh(wingGeo,hullMat,ship,[0,-.22,0]);wingMesh.rotation.x=Math.PI/2;
 mesh(new THREE.SphereGeometry(.78,32,24),darkMat,ship,[0,-.3,.72],[1.35,.22,1.35]);
 mesh(new THREE.SphereGeometry(.72,40,28),glassMat,ship,[0,.57,-.48],[.72,.48,1.3]);
 for(const side of [-1,1]){
@@ -95,7 +119,28 @@ for(const side of [-1,1]){
  mesh(new THREE.TorusGeometry(.35,.075,12,36),brightMetal,ship,[side*1.02,-.02,3.59]).rotation.x=Math.PI/2;
  const glow=new THREE.Mesh(new THREE.SphereGeometry(.25,24,18),new THREE.MeshBasicMaterial({color:0x39caff}));glow.position.set(side*1.02,-.02,3.48);ship.add(glow);
 }
-const engineGlow=new THREE.PointLight(0x29aaff,30,26);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
+const boosterGroup=new THREE.Group();ship.add(boosterGroup);
+const engineGlow=new THREE.PointLight(0x29aaff,30,26);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);
+const builderColors={silver:0x9bb8cc,blue:0x397da8,red:0x9b3948,gold:0xb99a54,white:0xdce8ee,green:0x438b70};
+function applyShipBuild(){
+ const color=$('buildColor').value,body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;
+ hullMat.color.setHex(builderColors[color]||builderColors.silver);
+ darkMat.color.setHex(color==='red'?0x40232e:color==='gold'?0x4b4028:0x24394e);
+ ship.scale.set(body==='heavy'?1.22:body==='sleek'?.88:1,body==='heavy'?1.12:body==='sleek'?.9:1,body==='heavy'?1.16:body==='sleek'?.92:1);
+ wingMesh.scale.x=wings==='wide'?1.38:wings==='compact'?.72:1;
+ boosterGroup.clear();
+ if(engines==='boost'){
+  for(const side of [-1,1]){
+   const pod=mesh(new THREE.CylinderGeometry(.38,.58,2.8,28),brightMetal,boosterGroup,[side*1.72,-.08,2.25]);
+   pod.rotation.x=Math.PI/2;
+   mesh(new THREE.TorusGeometry(.4,.08,10,28),brightMetal,boosterGroup,[side*1.72,-.08,3.68]).rotation.x=Math.PI/2;
+   const flame=mesh(new THREE.ConeGeometry(.28,2.2,18),new THREE.MeshBasicMaterial({color:0x39bfff,transparent:true,opacity:.62}),boosterGroup,[side*1.72,-.08,4.5]);flame.rotation.x=-Math.PI/2;
+  }
+ }
+ engineGlow.intensity=engines==='power'?58:engines==='boost'?42:30;
+ $('shipname').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase();
+ $('builderPreview').textContent=($('shipname').textContent)+' · DESIGN SAVED';
+}const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
 // Fine aerospace surface details: access panels, seams, antennae and warning lamps.
 const seamMat=new THREE.MeshStandardMaterial({color:0x172b3d,roughness:.82,metalness:.45});
 // brightMetal is declared with the ship materials above.
@@ -193,6 +238,10 @@ function releaseStick(e){if(stickPointer===e.pointerId){stickPointer=null;steer.
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
+$('buildShip').addEventListener('click',()=>{$('builder').style.display='flex';});
+$('builderCancel').addEventListener('click',()=>{$('builder').style.display='none';});
+$('builderApply').addEventListener('click',()=>{applyShipBuild();$('builder').style.display='none';say('SHIP DESIGN SAVED · '+$('shipname').textContent);});
+['buildColor','buildBody','buildWings','buildEngines'].forEach(id=>$(id).addEventListener('change',()=>{const labels={buildColor:'HULL COLOR',buildBody:'BODY',buildWings:'WINGS',buildEngines:'ENGINES'};$('builderPreview').textContent='PREVIEW UPDATED · '+labels[id];}));
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function blockedAt(position){
  const shipRadius=4.2;
