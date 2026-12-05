@@ -161,8 +161,26 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 })();
 </script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Load the 3D engine from more than one CDN so a single blocked host cannot
+// leave the iPad on the startup screen forever.
+let THREE=null;
+const threeModuleSources=[
+ 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+ 'https://unpkg.com/three@0.160.0/build/three.module.js'
+];
+let threeLoadError=null;
+for(const source of threeModuleSources){
+ try{THREE=await import(source);break;}
+ catch(error){threeLoadError=error;console.warn('BATTLESHIPS: 3D engine source unavailable',source,error);}
+}
+if(!THREE){
+ const message='The 3D engine could not download from either source. Check the connection and reload.';
+ const sub=document.querySelector('#intro .sub');if(sub)sub.textContent=message;
+ const start=document.getElementById('start');if(start){start.textContent='RELOAD GAME';start.disabled=false;start.onclick=()=>location.reload();}
+ throw threeLoadError||new Error(message);
+}
 (()=>{
+
 'use strict';
 const $=id=>document.getElementById(id);
 const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
