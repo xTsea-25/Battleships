@@ -111,7 +111,7 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
     const sub=document.querySelector('#intro .sub');
     const button=document.getElementById('start');
     if(sub) sub.textContent='The game engine did not start: '+String(message).slice(0,220)+' Please reload the page. If it keeps happening, send this message to the game developer.';
-    if(button){button.textContent='GAME DID NOT LOAD';button.disabled=true;}
+    if(button){button.textContent='RELOAD GAME';button.disabled=false;button.onclick=function(){location.reload();};}
   };
   window.addEventListener('error',function(e){showError(e.message||'A script failed to load');});
   window.addEventListener('unhandledrejection',function(e){showError(e.reason&&e.reason.message?e.reason.message:e.reason||'A module failed to load');});
@@ -135,7 +135,7 @@ import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exam
 const $=id=>document.getElementById(id);
 const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;world.appendChild(renderer.domElement);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(firstError){try{renderer=new THREE.WebGLRenderer({antialias:false,stencil:false,failIfMajorPerformanceCaveat:false});}catch(secondError){const message='This device could not create a WebGL graphics context. Try closing other tabs and reloading.';const sub=document.querySelector('#intro .sub');if(sub)sub.textContent=message;const start=document.getElementById('start');if(start){start.textContent='GRAPHICS UNAVAILABLE';start.disabled=true;}throw secondError;}}renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;world.appendChild(renderer.domElement);
 // Cinematic HDR bloom adds controlled glow to engines, stars and beacons.
 const composer=new EffectComposer(renderer);composer.setPixelRatio(Math.min(devicePixelRatio,1.65));composer.addPass(new RenderPass(scene,camera));const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);composer.addPass(bloomPass);
 scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.5));
@@ -488,7 +488,7 @@ previewScene.add(new THREE.HemisphereLight(0xb9e7ff,0x142033,2.0));
 const previewKey=new THREE.DirectionalLight(0xffffff,2.2);previewKey.position.set(5,8,9);previewScene.add(previewKey);
 const previewRim=new THREE.PointLight(0x39cfff,38,35);previewRim.position.set(-6,2,-5);previewScene.add(previewRim);
 const previewCamera=new THREE.PerspectiveCamera(34,1,.1,100);
-const previewRenderer=new THREE.WebGLRenderer({canvas:$('shipPreviewCanvas'),alpha:true,antialias:true,powerPreference:'low-power'});
+const previewRenderer=new THREE.WebGLRenderer({canvas:$('shipPreviewCanvas'),alpha:true,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
 previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));previewRenderer.setSize($('builderPreview').clientWidth,$('builderPreview').clientHeight,false);
 previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;previewRenderer.toneMappingExposure=1.35;
 let previewShip=null,previewDragging=false,previewLastX=0,previewLastY=0,previewYaw=.62,previewPitch=.16;
