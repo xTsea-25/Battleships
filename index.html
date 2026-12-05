@@ -712,7 +712,25 @@ function update(dt){
 }
 let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();if(!previewDragging){previewYaw+=.0018;}renderShipPreview();}composer.render();};requestAnimationFrame(frame)}
 let launchStarted=false;
-function startGame(){if(launchStarted)return;launchStarted=true;startSpaceMusic();const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
+function showLaunchFailure(message){
+ const loading=$('loading');loading.style.display='flex';loading.innerHTML='';
+ const panel=document.createElement('div');panel.style.maxWidth='min(90vw,420px)';panel.style.padding='24px';panel.style.textAlign='center';
+ const heading=document.createElement('div');heading.textContent='FLIGHT STARTUP FAILED';heading.style.cssText='font-size:22px;color:#d9f3ff;text-shadow:0 0 18px #3abaff';
+ const detail=document.createElement('p');detail.textContent=message;detail.style.cssText='font-size:13px;line-height:1.6;color:#a9cce0;letter-spacing:normal';
+ const retry=document.createElement('button');retry.textContent='RELOAD GAME';retry.onclick=()=>location.reload();
+ panel.append(heading,detail,retry);loading.append(panel);
+}
+function startGame(){
+ if(launchStarted)return;launchStarted=true;
+ const screen=$('screen'),loading=$('loading'),bar=$('loadbar');
+ screen.style.display='none';loading.style.display='flex';
+ const startupWatchdog=setTimeout(()=>{if(loading.style.display!=='none')showLaunchFailure('The game engine started, but flight mode did not finish opening. Reload and try again.');},12000);
+ try{startSpaceMusic();requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{
+  try{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate();}
+  catch(error){clearTimeout(startupWatchdog);showLaunchFailure('Flight startup error: '+(error&&error.message?error.message:'unknown error'));}
+ },850);}
+ catch(error){clearTimeout(startupWatchdog);showLaunchFailure('Flight startup error: '+(error&&error.message?error.message:'unknown error'));}
+}
 // iPad/Safari can occasionally miss a synthesized click; accept touch and pointer activation too.
 window.startBattleships=startGame;
 window.dispatchEvent(new Event('battleships-ready'));
