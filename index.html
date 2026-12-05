@@ -21,7 +21,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 .knob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8edff,#2878a7 65%,#12334e);border:2px solid #b4edff;box-shadow:0 0 20px #45caff88;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .sticklabel{position:absolute;bottom:-19px;font-size:10px;letter-spacing:.15em;color:#a9c5dc}
 #toast{position:absolute;top:78px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#c8efff;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
-#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,#102e4b99,#020611ed 72%)}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,#102e4b55,#02061166 72%)}
 #intro{width:min(560px,94vw);padding:28px;text-align:center}.eyebrow{letter-spacing:.3em;color:#7bcfff;font-size:11px;font-weight:800}
 .title{font-size:clamp(38px,9vw,68px);font-weight:950;letter-spacing:.08em;line-height:1;margin:12px 0;text-shadow:0 0 28px #42baff99}
 .sub{color:#b7cde0;line-height:1.65;font-size:14px;margin:12px auto 20px;max-width:460px}
@@ -32,7 +32,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 </head>
 <body>
 <div id="world"></div>
-<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">Explore a living star system. Discover distant worlds, scan unknown signals, and upgrade your ship.</div><button id="start">PLAY</button><div class="small">FLIGHT SYSTEMS READY · EXPLORER CLASS VESSEL</div></div></div>
+<div id="screen"><div id="intro" class="glass"><div class="eyebrow">DEEP SPACE OPERATIONS</div><div class="title">BATTLESHIPS</div><div class="sub">Your Explorer-class ship is waiting in the orbital hangar. Launch into the Lost Frontier, discover distant worlds, and investigate unknown signals.</div><button id="start">PLAY</button><div class="small">FLIGHT SYSTEMS READY · EXPLORER CLASS VESSEL</div></div></div>
 <div id="loading" style="display:none;position:fixed;inset:0;z-index:5;background:#020611;align-items:center;justify-content:center;text-align:center;color:#d9f3ff;font-weight:800;letter-spacing:.2em"><div><div style="font-size:clamp(24px,6vw,42px);text-shadow:0 0 24px #3abaff">BATTLESHIPS</div><div style="font-size:11px;color:#83b9d7;margin-top:18px">INITIALIZING FLIGHT SYSTEMS</div><div style="width:220px;height:3px;background:#18334a;margin:18px auto;overflow:hidden"><div id="loadbar" style="height:100%;width:0;background:#55caff;transition:width .65s ease"></div></div></div></div><div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
@@ -132,6 +132,37 @@ mesh(new THREE.BoxGeometry(28,1.2,76),bayWall,hangar,[0,7,0]);
 for(const side of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1,68),bayGlow,hangar,[side*12.7,-5.9,0]);for(let z=-27;z<=27;z+=18){mesh(new THREE.BoxGeometry(1.5,1,5),stationMetal,hangar,[side*13.1,6.2,z]);}}
 mesh(new THREE.BoxGeometry(30,1.5,2),stationMetal,hangar,[0,0,37]);
 for(let z=-25;z<=25;z+=12){const lamp=mesh(new THREE.BoxGeometry(3,.18,1.2),bayGlow,hangar,[0,6.1,z]);}
+ // Detailed launch-bay surfaces: deck plating, structural ribs, docking rails and service panels.
+ const deckPanel=mat(0x354c60,.58,.72),deckInset=mat(0x172b3b,.72,.5),warningMat=mat(0xd5a94d,.62,.42);
+ const bayGlass=new THREE.MeshPhysicalMaterial({color:0x173c55,metalness:.55,roughness:.2,transparent:true,opacity:.52,clearcoat:1});
+ for(let z=-31;z<=31;z+=10){
+  mesh(new THREE.BoxGeometry(25,.12,.16),deckPanel,hangar,[0,-6.34,z]);
+  mesh(new THREE.BoxGeometry(2.8,.08,7.6),deckInset,hangar,[0,-6.22,z+4]);
+  for(const side of [-1,1]){
+   mesh(new THREE.BoxGeometry(.16,12,1.1),stationMetal,hangar,[side*13.15,0,z]);
+   mesh(new THREE.BoxGeometry(.24,.22,7.5),warningMat,hangar,[side*10.7,-6.15,z+4]);
+  }
+ }
+ for(const side of [-1,1]){
+  for(let z=-30;z<=30;z+=15){
+   mesh(new THREE.BoxGeometry(1.15,14.2,1.25),brightMetal,hangar,[side*13.15,0,z]);
+   mesh(new THREE.BoxGeometry(.12,10.5,2.4),bayGlass,hangar,[side*12.35,.2,z]);
+   mesh(new THREE.BoxGeometry(1.6,.22,2.8),bayGlow,hangar,[side*12.05,5.7,z]);
+  }
+  mesh(new THREE.BoxGeometry(1.15,.65,63),stationMetal,hangar,[side*8.9,-5.3,0]);
+  mesh(new THREE.BoxGeometry(2.3,2.4,8),deckPanel,hangar,[side*10.7,-3.6,-27]);
+  mesh(new THREE.BoxGeometry(2.3,2.4,8),deckPanel,hangar,[side*10.7,-3.6,27]);
+ }
+ mesh(new THREE.BoxGeometry(27,14,1.2),stationMetal,hangar,[0,0,-37]);
+ mesh(new THREE.BoxGeometry(17,9,.3),deckInset,hangar,[0,0,-36.25]);
+ mesh(new THREE.BoxGeometry(12,.25,.35),bayGlow,hangar,[0,4.5,-36]);
+ mesh(new THREE.BoxGeometry(12,.25,.35),bayGlow,hangar,[0,-4.5,-36]);
+ for(let side=-1;side<=1;side+=2){
+  mesh(new THREE.BoxGeometry(1.8,8,.5),brightMetal,hangar,[side*7,0,-36]);
+  mesh(new THREE.BoxGeometry(.35,5,.2),bayGlow,hangar,[side*7,0,-35.7]);
+ }
+ const hangarLight=new THREE.PointLight(0x74cfff,95,95);hangarLight.position.set(0,5,-8);hangar.add(hangarLight);
+ const serviceLight=new THREE.PointLight(0xffbd72,38,48);serviceLight.position.set(0,3,29);hangar.add(serviceLight);
 
 const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<4200;i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2,sizeAttenuation:false,transparent:true,opacity:.88})));
@@ -235,7 +266,10 @@ window.startBattleships=startGame;
 const startButton=$('start');
 ['click','pointerup','touchend'].forEach(type=>startButton.addEventListener(type,e=>{e.preventDefault();startGame()},{passive:false}));
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(Math.min(devicePixelRatio,1.65));composer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-ship.traverse(o=>{if(o.isMesh)o.castShadow=true});station.traverse(o=>{if(o.isMesh)o.castShadow=true});camera.position.set(0,8,24);camera.lookAt(0,0,0);composer.render();
+ship.traverse(o=>{if(o.isMesh)o.castShadow=true});station.traverse(o=>{if(o.isMesh)o.castShadow=true});
+// Intro camera frames the actual parked ship inside its hangar before launch.
+camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);
+camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);composer.render();
 })();
 </script>
 </body></html>
