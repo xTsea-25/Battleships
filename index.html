@@ -107,33 +107,57 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script>
 (function(){
-  // Queue an early iPad tap while the 3D module is still initializing.
-  let launchQueued=false;
+  // Five launch safeguards: early queue, direct capture launch, touch fallback,
+  // duplicate-tap protection (inside startGame), and a visible startup timeout.
+  let launchQueued=false, gameReady=false, launchRequested=false;
   const launchButton=document.getElementById('start');
-  function queueLaunch(){
-    if(typeof window.startBattleships!=='function'){
+  const introSub=document.querySelector('#intro .sub');
+  function showError(message){
+    if(introSub) introSub.textContent='STARTUP ERROR: '+String(message).slice(0,180)+' · Reload the page and try again.';
+    if(launchButton){
+      launchButton.textContent='RELOAD GAME';
+      launchButton.disabled=false;
+      launchButton.onclick=function(){location.reload();};
+    }
+  }
+  function launch(){
+    if(launchRequested) return;
+    if(typeof window.startBattleships==='function'){
+      launchRequested=true;
+      window.startBattleships();
+    }else{
       launchQueued=true;
       if(launchButton && !launchButton.disabled) launchButton.textContent='STARTING GAME…';
     }
   }
   if(launchButton){
-    launchButton.addEventListener('pointerup',queueLaunch,true);
-    launchButton.addEventListener('click',queueLaunch,true);
+    // Capture the gesture before other handlers; works with iPad pointer and touch events.
+    ['pointerup','touchend','click'].forEach(type=>{
+      launchButton.addEventListener(type,function(event){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        launch();
+      },{capture:true,passive:false});
+    });
   }
   window.addEventListener('battleships-ready',function(){
-    if(launchQueued && typeof window.startBattleships==='function'){
+    gameReady=true;
+    if(launchQueued){
       launchQueued=false;
-      window.startBattleships();
+      launch();
     }
-  });
-  const showError = function(message){
-    const sub=document.querySelector('#intro .sub');
-    const button=document.getElementById('start');
-    if(sub) sub.textContent='The game engine did not start: '+String(message).slice(0,220)+' Please reload the page. If it keeps happening, send this message to the game developer.';
-    if(button){button.textContent='RELOAD GAME';button.disabled=false;button.onclick=function(){location.reload();};}
-  };
+  },{once:true});
+  // Do not leave the player staring at an endless STARTING GAME message.
+  window.setTimeout(function(){
+    if(!gameReady && !launchRequested){
+      showError('The 3D engine did not finish loading within 25 seconds. Check the connection and reload.');
+    }
+  },25000);
   window.addEventListener('error',function(e){showError(e.message||'A script failed to load');});
-  window.addEventListener('unhandledrejection',function(e){showError(e.reason&&e.reason.message?e.reason.message:e.reason||'A module failed to load');});
+  window.addEventListener('unhandledrejection',function(e){
+    const reason=e.reason;
+    showError(reason&&reason.message?reason.message:reason||'A module failed to load');
+  });
 })();
 </script>
 <script type="module">
