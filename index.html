@@ -171,8 +171,19 @@ const $=id=>document.getElementById(id);
 const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false,depth:true,failIfMajorPerformanceCaveat:false});}catch(firstError){try{renderer=new THREE.WebGLRenderer({antialias:false,stencil:false,failIfMajorPerformanceCaveat:false});}catch(secondError){const message='This device could not create a WebGL graphics context. Try closing other tabs and reloading.';const sub=document.querySelector('#intro .sub');if(sub)sub.textContent=message;const start=document.getElementById('start');if(start){start.textContent='GRAPHICS UNAVAILABLE';start.disabled=true;}throw secondError;}}const isMobileDevice=matchMedia('(max-width: 800px)').matches||/iPad|iPhone|iPod/.test(navigator.userAgent);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=!isMobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;world.appendChild(renderer.domElement);
-// Cinematic HDR bloom adds controlled glow to engines, stars and beacons.
-const composer=new EffectComposer(renderer);composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));composer.addPass(new RenderPass(scene,camera));const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);composer.addPass(bloomPass);
+// Cinematic bloom is optional: if post-processing fails, keep the basic 3D game running.
+let composer=null;
+try{
+ composer=new EffectComposer(renderer);
+ composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));
+ composer.addPass(new RenderPass(scene,camera));
+ const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);
+ composer.addPass(bloomPass);
+}catch(graphicsEffectError){
+ console.warn('BATTLESHIPS: cinematic effects unavailable; using basic renderer.',graphicsEffectError);
+ composer=null;
+}
+function renderMainScene(){if(composer)composer.render();else renderer.render(scene,camera);}
 scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.5));
 const sun=new THREE.DirectionalLight(0xffe6c4,3.1);sun.position.set(-500,800,300);sun.castShadow=!isMobileDevice;sun.shadow.mapSize.set(isMobileDevice?512:1024,isMobileDevice?512:1024);sun.shadow.camera.left=-900;sun.shadow.camera.right=900;sun.shadow.camera.top=900;sun.shadow.camera.bottom=-900;sun.shadow.bias=-.00018;sun.shadow.radius=3;scene.add(sun);
 const fill=new THREE.PointLight(0x3c9dff,1800,1800);fill.position.set(200,120,400);scene.add(fill);
@@ -626,7 +637,7 @@ function startSpaceMusic(){if(musicOn)return;const AC=window.AudioContext||windo
 function stopSpaceMusic(){musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(audioCtx){musicNodes.forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}catch(e){}});musicNodes=[];audioCtx.close().catch(()=>{});audioCtx=null;}$('musicToggle').textContent='♫ MUSIC: OFF';$('musicToggle').setAttribute('aria-pressed','false');}
 $('musicToggle').addEventListener('click',()=>{if(musicOn)stopSpaceMusic();else startSpaceMusic();});
 function aimBuilderCamera(){const radius=19,cp=Math.cos(builderPitch);camera.position.set(ship.position.x+Math.sin(builderYaw)*radius*cp,ship.position.y+Math.sin(builderPitch)*radius+2,ship.position.z+Math.cos(builderYaw)*radius*cp);camera.lookAt(ship.position.x,ship.position.y,ship.position.z);}
-function closeShipBuilder(){$('builder').style.display='none';builderOpen=false;$('screen').style.display=started?'none':'flex';$('hud').style.display=started?'block':'none';if(!started){camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);composer.render();}}
+function closeShipBuilder(){$('builder').style.display='none';builderOpen=false;$('screen').style.display=started?'none':'flex';$('hud').style.display=started?'block':'none';if(!started){camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);renderMainScene();}}
 const openShipBuilder=()=>{startSpaceMusic();builderOpen=true;$('screen').style.display='none';$('hud').style.display='none';$('builder').style.display='flex';applyShipBuild();updateBuilderPreview();refreshShipPreview();aimBuilderCamera();renderShipPreview();if(!animationRunning)animate();};
 $('buildShip').addEventListener('click',openShipBuilder);
 $('openBuilder').addEventListener('click',openShipBuilder);
@@ -727,7 +738,7 @@ function update(dt){
  checkWorldDiscoveries();
  if(navigationTarget){const navVector=navigationTarget.clone().sub(ship.position);const navDistance=navVector.length();const localNav=navVector.clone().applyQuaternion(ship.quaternion.clone().invert());const bearing=Math.round(Math.atan2(localNav.x,-localNav.z)*180/Math.PI);$('coords').textContent+=' · NAV '+navigationName.toUpperCase()+' '+Math.round(navDistance)+'M · TURN '+(bearing>0?'+':'')+bearing+'°';$('mapStatus').textContent='NAV TARGET · '+navigationName.toUpperCase()+' · '+Math.round(navDistance)+' M';if(navDistance<55){$('mapStatus').textContent='DESTINATION REACHED · '+navigationName.toUpperCase();navigationTarget=null;say('DESTINATION REACHED · '+navigationName)}}
 }
-let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();if(!previewDragging){previewYaw+=.0018;}renderShipPreview();}composer.render();};requestAnimationFrame(frame)}
+let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();if(!previewDragging){previewYaw+=.0018;}renderShipPreview();}renderMainScene();};requestAnimationFrame(frame)}
 let launchStarted=false;
 function showLaunchFailure(message){
  const loading=$('loading');loading.style.display='flex';loading.innerHTML='';
@@ -753,11 +764,11 @@ window.startBattleships=startGame;
 window.dispatchEvent(new Event('battleships-ready'));
 const startButton=$('start');
 ['click','pointerup','touchend'].forEach(type=>startButton.addEventListener(type,e=>{e.preventDefault();startGame()},{passive:false}));
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(builderOpen)renderShipPreview();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.35));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));composer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(builderOpen)renderShipPreview();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.35));renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));composer.setSize(innerWidth,innerHeight)}}addEventListener('resize',resize);
 ship.traverse(o=>{if(o.isMesh)o.castShadow=true});station.traverse(o=>{if(o.isMesh)o.castShadow=true});
 // Intro camera frames the actual parked ship inside its hangar before launch.
 camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);
-camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);composer.render();
+camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);renderMainScene();
 })();
 </script>
 </body></html>
