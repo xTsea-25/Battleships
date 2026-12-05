@@ -39,6 +39,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
 <div id="actions"><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+ <div id="sticks"><div class="stick" id="moveStick" aria-label="Ship steering joystick"><div class="knob" id="moveKnob"></div><div class="sticklabel">STEER</div></div></div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -130,7 +131,13 @@ function say(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTi
 function nearestBeacon(){let best=null,d=Infinity;for(const b of beacons){if(b.scanned)continue;const n=ship.position.distanceTo(b.group.position);if(n<d){d=n;best=b}}return{beacon:best,distance:d}}
 function scan(){if(!started)return;let alien=null,ad=Infinity;for(const a of aliens){if(a.scanned)continue;const d=ship.position.distanceTo(a.group.position);if(d<ad){ad=d;alien=a}}if(alien&&ad<170){alien.scanned=true;alien.group.visible=false;data++;credits+=75;say('ALIEN LIFEFORM DISCOVERED · +75 CREDITS');$('mission').textContent='ALIEN CONTACTS: '+aliens.filter(a=>!a.scanned).length+' undiscovered'}else{const n=nearestBeacon();if(n.beacon&&n.distance<190){n.beacon.scanned=true;n.beacon.group.visible=false;data++;credits+=25;say('SIGNAL RECOVERED · +25 CREDITS');if(data===3){missionDone=true;$('mission').textContent='MISSION COMPLETE: Return to the orbital station'}else $('mission').textContent='MISSION: Scan '+(3-data)+' more signal beacon(s)'}else if(alien)say('ALIEN LIFEFORM DETECTED · '+Math.round(ad)+' METERS AWAY');else if(n.beacon)say('SIGNAL DETECTED · '+Math.round(n.distance)+' METERS AWAY');else say('NO UNDISCOVERED SIGNALS NEARBY · EXPLORE FURTHER')}}
 function dock(){if(!started)return;const d=ship.position.distanceTo(station.position);if(d<150&&velocity.length()<22){if(!upgraded){upgraded=true;credits+=100;fuel=100;ship.scale.setScalar(1.12);engineGlow.intensity=36;say('DOCKING COMPLETE · EXPLORER II UPGRADE INSTALLED');$('shipname').textContent='EXPLORER II';$('mission').textContent='MISSION: Explore the system with your upgraded ship'}else{fuel=100;credits+=5;say('DOCKED · FUEL RESTORED · +5 CREDITS')}}else say('APPROACH STATION SLOWLY · '+Math.round(d)+' METERS')}
-// Touch joysticks removed: the ship flies straight automatically.
+// Left-thumb virtual stick gently steers without spinning the ship.
+const stick=$('moveStick'),knob=$('moveKnob');let stickPointer=null;
+function moveStickAt(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,lim=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,lim/len);steer.x=dx*k/lim;steer.y=dy*k/lim;knob.style.left=(50+steer.x*34)+'%';knob.style.top=(50+steer.y*34)+'%'}
+stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStickAt(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStickAt(e)});
+function releaseStick(e){if(stickPointer===e.pointerId){stickPointer=null;steer.x=0;steer.y=0;knob.style.left='50%';knob.style.top='50%'}}
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>stick.addEventListener(n,releaseStick));
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
@@ -142,12 +149,15 @@ function update(dt){
  const boost=(boosting||keys.shift)&&fuel>0&&thrust;
  const power=boost?.055:.018;
  if(thrust){velocity.z-=power*dt;if(boost)fuel=Math.max(0,fuel-.7*dt);else fuel=Math.min(100,fuel+.025*dt)}
+ velocity.x+=(steer.x*.006+(keys.arrowright? .006:0)+(keys.arrowleft?-.006:0))*dt;
+ velocity.y+=(-steer.y*.006+(keys.arrowup? .002:0)+(keys.arrowdown?-.006:0))*dt;
+ velocity.x*=Math.pow(.91,dt);velocity.y*=Math.pow(.91,dt);
  else fuel=Math.min(100,fuel+.025*dt);
  if(keys[' '])velocity.multiplyScalar(Math.pow(.78,dt));else velocity.multiplyScalar(Math.pow(.985,dt));
  const max=boost?.9:.32;if(velocity.length()>max)velocity.setLength(max);
  ship.position.addScaledVector(velocity,dt);
  asteroidGroup.children.forEach(a=>{a.rotation.x+=a.userData.spin.x*dt;a.rotation.y+=a.userData.spin.y*dt;a.rotation.z+=a.userData.spin.z*dt});
- beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});
+ beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});aliens.forEach(a=>{if(a.group.visible){a.group.position.y+=Math.sin(performance.now()*.001+a.group.userData.phase)*.025;a.group.rotation.y+=.003*dt;a.group.userData.aura.rotation.z+=.012*dt}});
  planet.rotation.y+=.0003*dt;cloudLayer.rotation.y-=.00042*dt;engineFlames.forEach((flame,i)=>{flame.scale.y=(boost?1.45:1)*(.9+Math.sin(performance.now()*.012+i)*.08)});
  const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);camera.position.copy(ship.position).add(camOffset);const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);camera.lookAt(look);
  $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel);$('data').textContent=data+'/3';$('credits').textContent=credits;
