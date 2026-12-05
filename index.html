@@ -99,7 +99,7 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
-<div id="actions"><button id="openMap">🗺 GALAXY MAP</button><button id="openBuilder">🚀 BUILD YOUR OWN ROCKET</button><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="supersonic">SUPERSONIC: OFF</button><button id="musicToggle" aria-pressed="false">♫ MUSIC: OFF</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+<div id="actions"><button id="openMap">🗺 GALAXY MAP</button><button id="cameraToggle">CAMERA: CHASE</button><button id="openBuilder">🚀 BUILD YOUR OWN ROCKET</button><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="supersonic">SUPERSONIC: OFF</button><button id="musicToggle" aria-pressed="false">♫ MUSIC: OFF</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
  <div id="sticks"><div class="stick" id="moveStick" aria-label="Ship steering joystick"><div class="knob" id="moveKnob"></div><div class="sticklabel">STEER</div></div></div>
 </div>
 
@@ -170,7 +170,7 @@ const threeModuleSources=[
 ];
 let threeLoadError=null;
 for(const source of threeModuleSources){
- try{THREE=await import(source);break;}
+ try{THREE=await Promise.race([import(source),new Promise((_,reject)=>setTimeout(()=>reject(new Error('3D engine download timed out')),9000))]);break;}
  catch(error){threeLoadError=error;console.warn('BATTLESHIPS: 3D engine source unavailable',source,error);}
 }
 if(!THREE){
@@ -608,6 +608,7 @@ function openMap(){if(!started){say('LAUNCH YOUR SHIP FIRST TO OPEN NAVIGATION')
 function closeMap(){$('mapPanel').style.display='none'}
 function bindReliableTap(id,action){const el=$(id);if(!el)return;el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){e.preventDefault();e.stopPropagation();action();}},{passive:false});el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();action();});}
 bindReliableTap('openMap',openMap);
+bindReliableTap('cameraToggle',()=>{cameraMode=cameraMode==='chase'?'cockpit':'chase';$('cameraToggle').textContent='CAMERA: '+(cameraMode==='chase'?'CHASE':'COCKPIT');say(cameraMode==='cockpit'?'COCKPIT VIEW · PILOT CAMERA':'CHASE CAMERA · EXTERNAL VIEW');});
 bindReliableTap('closeMap',closeMap);
 bindReliableTap('supersonic',()=>{supersonicMode=!supersonicMode;$('supersonic').textContent='SUPERSONIC: '+(supersonicMode?'ON':'OFF');$('supersonic').classList.toggle('held',supersonicMode);say(supersonicMode?'SUPERSONIC DRIVE ONLINE · HOLD THRUST':'SUPERSONIC DRIVE OFF');});
 const saveWaypoint=()=>{const items=readWaypoints();if(items.length>=12){$('mapStatus').textContent='WAYPOINT LIMIT REACHED · 12 SAVED';return;}const name='Waypoint '+(items.length+1);items.push({name,x:Math.round(ship.position.x),y:Math.round(ship.position.y),z:Math.round(ship.position.z)});writeWaypoints(items);renderMapList();$('mapStatus').textContent='LOCATION SAVED · '+name.toUpperCase();say('CUSTOM WAYPOINT SAVED · '+name)};$('saveWaypoint').addEventListener('click',saveWaypoint);$('saveWaypoint').addEventListener('pointerup',e=>{e.preventDefault();saveWaypoint()},{passive:false});
@@ -759,10 +760,17 @@ function update(dt){
  aliens.forEach(a=>{if(a.group.visible){a.group.position.y+=Math.sin(performance.now()*.001+a.group.userData.phase)*.025;a.group.rotation.y+=.003*dt;a.group.userData.aura.rotation.z+=.012*dt}});
  planet.rotation.y+=.0003*dt;cloudLayer.rotation.y-=.00042*dt;giantStation.rotation.y+=.00008*dt;distantWorlds.forEach(w=>{w.globe.rotation.y+=.00018*dt;w.air.rotation.y-=.00012*dt;});
  engineFlames.forEach(flame=>{const flicker=.92+Math.sin(performance.now()*.018+flame.phase)*.1;flame.mesh.visible=thrust||boost;flame.mesh.scale.y=(boost?1.9:1)*flicker;flame.mesh.material.opacity=(boost?.88:.52)*flicker;});engineGlow.intensity=boost?105:thrust?58:30;
- const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);
- camera.position.copy(ship.position).add(camOffset);
- const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);
- camera.lookAt(look);
+ if(cameraMode==='cockpit'){
+  const cockpitOffset=new THREE.Vector3(0,1.45,-2.4).applyQuaternion(ship.quaternion);
+  camera.position.copy(ship.position).add(cockpitOffset);
+  const cockpitLook=new THREE.Vector3(0,1.35,-95).applyQuaternion(ship.quaternion).add(ship.position);
+  camera.lookAt(cockpitLook);
+ }else{
+  const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);
+  camera.position.copy(ship.position).add(camOffset);
+  const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);
+  camera.lookAt(look);
+ }
  $('speed').textContent=Math.round(velocity.length()*10)/10+(supersonicMode?' · S':'');$('fuel').textContent=Math.round(fuel/maxFuel*100);$('data').textContent=beaconScans+'/3';$('credits').textContent=credits;
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
  // STEP 33: live navigation guidance shows distance and relative bearing.
@@ -775,6 +783,7 @@ function update(dt){
  if(navigationTarget){const navVector=navigationTarget.clone().sub(ship.position);const navDistance=navVector.length();const localNav=navVector.clone().applyQuaternion(ship.quaternion.clone().invert());const bearing=Math.round(Math.atan2(localNav.x,-localNav.z)*180/Math.PI);$('coords').textContent+=' · NAV '+navigationName.toUpperCase()+' '+Math.round(navDistance)+'M · TURN '+(bearing>0?'+':'')+bearing+'°';$('mapStatus').textContent='NAV TARGET · '+navigationName.toUpperCase()+' · '+Math.round(navDistance)+' M';if(navDistance<55){$('mapStatus').textContent='DESTINATION REACHED · '+navigationName.toUpperCase();navigationTarget=null;say('DESTINATION REACHED · '+navigationName)}}
 }
 let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();if(!previewDragging){previewYaw+=.0018;}renderShipPreview();}renderMainScene();};requestAnimationFrame(frame)}
+let cameraMode='chase';
 let launchStarted=false;
 function showLaunchFailure(message){
  const loading=$('loading');loading.style.display='flex';loading.innerHTML='';
