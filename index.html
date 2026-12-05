@@ -147,17 +147,26 @@ function applyShipBuild(){
  if(body==='heavy'){hullBody.scale.set(.98,.76,2.68);noseCone.scale.set(1.12,1.12,1.08);}
  else if(body==='sleek'){hullBody.scale.set(.62,.48,2.95);noseCone.scale.set(.82,.82,1.22);}
  else{hullBody.scale.set(.78,.62,2.55);noseCone.scale.set(1,1,1);}
- wingMesh.scale.x=wings==='wide'?1.38:wings==='compact'?.72:1;
+ // Step 2: give each wing choice a distinct silhouette and visible aerospace details.
+ wingMesh.scale.set(wings==='wide'?1.38:wings==='compact'?.72:1,1,wings==='wide'?.94:wings==='compact'?1.12:1);
  boosterGroup.clear();
+ // Step 3: each engine package changes the actual 3D ship, not just its label.
  if(engines==='boost'){
   for(const side of [-1,1]){
    const pod=mesh(new THREE.CylinderGeometry(.38,.58,2.8,28),brightMetal,boosterGroup,[side*1.72,-.08,2.25]);
    pod.rotation.x=Math.PI/2;
    mesh(new THREE.TorusGeometry(.4,.08,10,28),brightMetal,boosterGroup,[side*1.72,-.08,3.68]).rotation.x=Math.PI/2;
+   mesh(new THREE.BoxGeometry(.16,.12,1.8),darkMat,boosterGroup,[side*1.72,.34,2.15]);
    addEngineFlame(boosterGroup,side*1.72,-.08,3.88,1.15);
   }
+ }else if(engines==='power'){
+  const core=mesh(new THREE.CylinderGeometry(.58,.78,2.25,40),brightMetal,boosterGroup,[0,-.02,2.72]);
+  core.rotation.x=Math.PI/2;
+  mesh(new THREE.TorusGeometry(.66,.12,14,40),lightMat,boosterGroup,[0,-.02,3.83]).rotation.x=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.3,.42,.22,32),darkMat,boosterGroup,[0,-.02,3.9]).rotation.x=Math.PI/2;
+  addEngineFlame(boosterGroup,0,-.02,4.02,1.35);
  }
- engineGlow.intensity=engines==='power'?58:engines==='boost'?42:30;
+ engineGlow.intensity=engines==='power'?72:engines==='boost'?48:30;
  $('shipname').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase();
  $('previewCaption').textContent=($('shipname').textContent)+' · DESIGN SAVED';
 }const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
