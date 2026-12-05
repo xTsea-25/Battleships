@@ -550,7 +550,26 @@ starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));sc
 function makeNebula(colorA,colorB){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');for(let i=0;i<34;i++){const px=90+Math.random()*332,py=90+Math.random()*332,r=35+Math.random()*115,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,colorA);g.addColorStop(.55,colorB);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}const t=new THREE.CanvasTexture(c);return new THREE.SpriteMaterial({map:t,transparent:true,opacity:.25,depthWrite:false,blending:THREE.AdditiveBlending})}
 for(const n of [{p:[-1500,650,-2900],c:['rgba(60,130,255,.28)','rgba(40,80,180,.1)'],sc:[1100,700,1]},{p:[1550,-500,-3300],c:['rgba(30,190,220,.22)','rgba(30,100,160,.08)'],sc:[1300,850,1]},{p:[100,1100,-4200],c:['rgba(150,75,220,.18)','rgba(80,45,150,.08)'],sc:[1500,900,1]}]){const sp=new THREE.Sprite(makeNebula(...n.c));sp.position.set(...n.p);sp.scale.set(...n.sc);scene.add(sp)}
 const asteroidGroup=new THREE.Group();scene.add(asteroidGroup);
-for(let i=0;i<(isMobileDevice?65:155);i++){const r=THREE.MathUtils.randFloat(9,38),g=new THREE.IcosahedronGeometry(r,1);const positions=g.attributes.position;for(let j=0;j<positions.count;j++){const k=THREE.MathUtils.randFloat(.82,1.18);positions.setXYZ(j,positions.getX(j)*k,positions.getY(j)*k,positions.getZ(j)*k)}g.computeVertexNormals();const rock=mesh(g,mat(new THREE.Color().setHSL(.57,THREE.MathUtils.randFloat(.08,.22),THREE.MathUtils.randFloat(.22,.42))),asteroidGroup,[THREE.MathUtils.randFloat(-1850,1850),THREE.MathUtils.randFloat(-950,950),THREE.MathUtils.randFloat(-3900,1100)]);rock.userData.radius=r*1.2;rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002)}
+// Detailed asteroid rocks: uneven ridges, fractured silhouettes and shallow impact craters.
+for(let i=0;i<(isMobileDevice?65:155);i++){
+ const r=THREE.MathUtils.randFloat(9,38),g=new THREE.IcosahedronGeometry(r,2),positions=g.attributes.position;
+ const craters=Array.from({length:3+Math.floor(Math.random()*3)},()=>({dir:new THREE.Vector3(THREE.MathUtils.randFloat(-1,1),THREE.MathUtils.randFloat(-1,1),THREE.MathUtils.randFloat(-1,1)).normalize(),size:THREE.MathUtils.randFloat(.10,.23),depth:THREE.MathUtils.randFloat(.045,.105)}));
+ for(let j=0;j<positions.count;j++){
+  const v=new THREE.Vector3(positions.getX(j),positions.getY(j),positions.getZ(j)).normalize();
+  const n1=Math.sin(v.x*13.7+v.y*8.1)*Math.cos(v.z*12.3+v.x*4.7);
+  const n2=Math.sin(v.y*29.1-v.z*17.4)*Math.cos(v.x*24.6+v.z*8.2);
+  let displacement=1+n1*.075+n2*.035+Math.sin(v.x*47+v.y*31+v.z*39)*.018;
+  for(const crater of craters){const d=v.dot(crater.dir);const angular=Math.acos(THREE.MathUtils.clamp(d,-1,1));const rim=Math.exp(-Math.pow((angular-crater.size*1.12)/(crater.size*.22),2));const bowl=Math.exp(-Math.pow(angular/(crater.size*.72),2));displacement+=rim*.035-bowl*crater.depth;}
+  displacement=THREE.MathUtils.clamp(displacement,.76,1.24);
+  positions.setXYZ(j,v.x*r*displacement,v.y*r*displacement,v.z*r*displacement);
+ }
+ g.computeVertexNormals();
+ const hue=THREE.MathUtils.randFloat(.055,.13),sat=THREE.MathUtils.randFloat(.07,.2),light=THREE.MathUtils.randFloat(.19,.34);
+ const material=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(hue,sat,light),roughness:.96,metalness:.025,flatShading:false});
+ const rock=mesh(g,material,asteroidGroup,[THREE.MathUtils.randFloat(-1850,1850),THREE.MathUtils.randFloat(-950,950),THREE.MathUtils.randFloat(-3900,1100)]);
+ rock.userData.radius=r*1.28;rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+ rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002);
+}
 const beacons=[];const beaconPositions=[[-280,55,-540],[740,-140,-1220],[-920,360,-2050]];
 beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const orb=mesh(new THREE.IcosahedronGeometry(10,2),new THREE.MeshStandardMaterial({color:0x62e8ff,emissive:0x087ca8,emissiveIntensity:2,metalness:.4,roughness:.2}),g,[0,0,0]);const halo=mesh(new THREE.TorusGeometry(22,1.4,8,48),new THREE.MeshBasicMaterial({color:0x6ceaff}),g,[0,0,0]);halo.rotation.x=.8;const light=new THREE.PointLight(0x40cfff,20,100);g.add(light);beacons.push({group:g,orb,halo,scanned:false,index:i})});
 // Alien lifeforms are visible discoveries scattered through deep space.
