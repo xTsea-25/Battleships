@@ -69,7 +69,17 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <button class="partCard selected" data-target="buildEngines" data-value="standard"><svg viewBox="0 0 100 55"><path d="M35 8h30v30H35z" fill="#9bb8cc" stroke="#eaf8ff"/><path d="M40 38 50 53 60 38Z" fill="#38bde8"/></svg><span>STANDARD</span></button>
 <button class="partCard" data-target="buildEngines" data-value="boost"><svg viewBox="0 0 100 55"><path d="M18 12h17v26H18zM65 12h17v26H65z" fill="#a8c2d2" stroke="#eaf8ff"/><path d="M21 38 26 54 32 38ZM68 38 74 54 79 38Z" fill="#38caff"/></svg><span>TWIN BOOSTERS</span></button>
 <button class="partCard" data-target="buildEngines" data-value="power"><svg viewBox="0 0 100 55"><path d="M28 8h44v30H28z" fill="#b5cbd8" stroke="#eaf8ff"/><path d="M33 38 42 55 50 38 58 55 67 38Z" fill="#48d8ff"/></svg><span>POWER CORE</span></button></div></div>
-<div class="partSection"><div class="partTitle">BLASTER MODULE CONCEPTS</div><div class="partCards">
+<label class="builderField partHidden">BOOSTER UPGRADE<select id="buildBoosters"><option value="none">Standard</option><option value="reinforced">Reinforced</option><option value="plasma">Plasma</option></select></label><label class="builderField partHidden">DECORATIVE MODULES<select id="buildModules"><option value="none">Clean hull</option><option value="sensor">Sensor array</option><option value="cargo">Cargo pods</option><option value="antenna">Comms antenna</option></select></label>
+ <div class="partSection"><div class="partTitle">STEP 4 · BOOSTER UPGRADES</div><div class="partCards">
+ <button class="partCard selected" data-target="buildBoosters" data-value="none"><svg viewBox="0 0 100 55"><path d="M39 8h22v30H39z" fill="#9bb8cc" stroke="#eaf8ff"/><path d="M42 38 50 53 58 38Z" fill="#38bde8"/></svg><span>STANDARD</span></button>
+ <button class="partCard" data-target="buildBoosters" data-value="reinforced"><svg viewBox="0 0 100 55"><path d="M15 12h18v27H15zM67 12h18v27H67z" fill="#a9bdc9" stroke="#eaf8ff"/><path d="M18 39 24 53 30 39ZM70 39 76 53 82 39Z" fill="#38bde8"/><path d="M11 16h26M63 16h26" stroke="#f1d18a" stroke-width="3"/></svg><span>REINFORCED</span></button>
+ <button class="partCard" data-target="buildBoosters" data-value="plasma"><svg viewBox="0 0 100 55"><path d="M12 10h20v30H12zM68 10h20v30H68z" fill="#9bb8cc" stroke="#eaf8ff"/><path d="M15 40 22 55 29 40ZM71 40 78 55 85 40Z" fill="#5df5ff"/><circle cx="22" cy="22" r="5" fill="#5df5ff"/><circle cx="78" cy="22" r="5" fill="#5df5ff"/></svg><span>PLASMA</span></button></div></div>
+ <div class="partSection"><div class="partTitle">STEP 5 · DECORATIVE MODULES</div><div class="partCards">
+ <button class="partCard selected" data-target="buildModules" data-value="none"><svg viewBox="0 0 100 55"><path d="M50 5 60 45H40Z" fill="#9bb8cc" stroke="#eaf8ff"/></svg><span>CLEAN HULL</span></button>
+ <button class="partCard" data-target="buildModules" data-value="sensor"><svg viewBox="0 0 100 55"><path d="M50 14v30M50 20 25 9M50 20 75 9" stroke="#9bb8cc" stroke-width="5"/><circle cx="25" cy="9" r="5" fill="#53dfff"/><circle cx="75" cy="9" r="5" fill="#53dfff"/></svg><span>SENSOR ARRAY</span></button>
+ <button class="partCard" data-target="buildModules" data-value="cargo"><svg viewBox="0 0 100 55"><rect x="9" y="20" width="25" height="22" rx="4" fill="#9bb8cc"/><rect x="66" y="20" width="25" height="22" rx="4" fill="#9bb8cc"/><path d="M50 5v38" stroke="#dff6ff" stroke-width="7"/></svg><span>CARGO PODS</span></button>
+ <button class="partCard" data-target="buildModules" data-value="antenna"><svg viewBox="0 0 100 55"><path d="M50 18v28" stroke="#b9d1df" stroke-width="5"/><path d="M31 18Q50 -2 69 18" fill="none" stroke="#52dfff" stroke-width="3"/><circle cx="50" cy="16" r="4" fill="#e9fbff"/></svg><span>COMMS ARRAY</span></button></div></div>
+ <div class="partSection"><div class="partTitle">BLASTER MODULE CONCEPTS</div><div class="partCards">
 <div class="partCard"><svg viewBox="0 0 100 55"><path d="M12 22h76v12H12z" fill="#718fa4" stroke="#d7f2ff"/><path d="M87 24h10v8H87z" fill="#51d9ff"/></svg><span>DUAL PULSE</span></div>
 <div class="partCard"><svg viewBox="0 0 100 55"><path d="M18 25h64v9H18z" fill="#879eae" stroke="#eaf8ff"/><path d="M82 25h12v9H82z" fill="#ffbf68"/></svg><span>HEAVY BEAM</span></div>
 <div class="partCard"><svg viewBox="0 0 100 55"><path d="M12 18h76v18H12z" fill="#8299a9" stroke="#eaf8ff"/><path d="M12 22 2 27l10 5M88 22l10 5-10 5" fill="#3acfff"/></svg><span>SCANNER POD</span></div></div><div class="small">Blaster modules are visual design concepts for now; they are not active game equipment yet.</div></div><div class="builderActions"><button id="builderCancel">BACK</button><button id="builderApply">SAVE MY SHIP</button></div>
@@ -136,11 +146,11 @@ for(const side of [-1,1]){
  mesh(new THREE.TorusGeometry(.35,.075,12,36),brightMetal,ship,[side*1.02,-.02,3.59]).rotation.x=Math.PI/2;
  const glow=new THREE.Mesh(new THREE.SphereGeometry(.25,24,18),new THREE.MeshBasicMaterial({color:0x39caff}));glow.position.set(side*1.02,-.02,3.48);ship.add(glow);
 }
-const boosterGroup=new THREE.Group();ship.add(boosterGroup);
+const boosterGroup=new THREE.Group();ship.add(boosterGroup);\nconst moduleGroup=new THREE.Group();ship.add(moduleGroup);
 const engineGlow=new THREE.PointLight(0x29aaff,30,26);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);
 const builderColors={silver:0x9bb8cc,blue:0x397da8,red:0x9b3948,gold:0xb99a54,white:0xdce8ee,green:0x438b70};
 function applyShipBuild(){
- const color=$('buildColor').value,body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;
+ const color=$('buildColor').value,body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value,boosters=$('buildBoosters').value,modules=$('buildModules').value;
  hullMat.color.setHex(builderColors[color]||builderColors.silver);
  darkMat.color.setHex(color==='red'?0x40232e:color==='gold'?0x4b4028:0x24394e);
  // Change the actual fuselage proportions while keeping the wings and cockpit aligned.
@@ -166,7 +176,45 @@ function applyShipBuild(){
   mesh(new THREE.CylinderGeometry(.3,.42,.22,32),darkMat,boosterGroup,[0,-.02,3.9]).rotation.x=Math.PI/2;
   addEngineFlame(boosterGroup,0,-.02,4.02,1.35);
  }
- engineGlow.intensity=engines==='power'?72:engines==='boost'?48:30;
+ // Step 4: booster upgrades add physical housings, reinforced bands and plasma glow.
+ if(boosters!=='none'){
+  for(const side of [-1,1]){
+   const x=side*(engines==='boost'?2.15:1.18);
+   if(engines!=='boost'){
+    const pod=mesh(new THREE.CylinderGeometry(.3,.43,2.15,24),brightMetal,boosterGroup,[x,-.12,2.65]);pod.rotation.x=Math.PI/2;
+    mesh(new THREE.TorusGeometry(.32,.065,10,28),brightMetal,boosterGroup,[x,-.12,3.55]).rotation.x=Math.PI/2;
+    if(engines==='standard')addEngineFlame(boosterGroup,x,-.12,3.72,.82);
+   }
+   if(boosters==='reinforced'){
+    mesh(new THREE.TorusGeometry(.42,.09,10,28),darkMat,boosterGroup,[x,-.12,2.15]).rotation.x=Math.PI/2;
+    mesh(new THREE.BoxGeometry(.12,.12,1.35),brightMetal,boosterGroup,[x,.34,2.35]);
+   }else{
+    const plasma=new THREE.MeshBasicMaterial({color:0x54eaff,emissive:0x54eaff});
+    mesh(new THREE.SphereGeometry(.22,20,16),plasma,boosterGroup,[x,0,2.2]);
+    mesh(new THREE.TorusGeometry(.48,.055,10,32),plasma,boosterGroup,[x,0,2.2]).rotation.x=Math.PI/2;
+   }
+  }
+ }
+ // Step 5: optional exploration equipment is attached to the visible 3D hull.
+ moduleGroup.clear();
+ if(modules==='sensor'){
+  for(const side of [-1,1]){
+   mesh(new THREE.BoxGeometry(.16,.13,1.15),darkMat,moduleGroup,[side*1.25,.48,.15]);
+   const dish=mesh(new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),brightMetal,moduleGroup,[side*1.25,.62,-.38]);dish.rotation.x=-Math.PI/2;
+   mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0x55eaff}),moduleGroup,[side*1.25,.79,-.38]);
+  }
+ }else if(modules==='cargo'){
+  for(const side of [-1,1]){
+   mesh(new THREE.BoxGeometry(.72,.62,1.45),darkMat,moduleGroup,[side*1.35,-.05,.75]);
+   mesh(new THREE.BoxGeometry(.76,.09,1.5),brightMetal,moduleGroup,[side*1.35,.29,.75]);
+   for(let j=0;j<3;j++)mesh(new THREE.BoxGeometry(.04,.42,.06),brightMetal,moduleGroup,[side*1.35-.22+j*.22,-.04,.75]);
+  }
+ }else if(modules==='antenna'){
+  mesh(new THREE.CylinderGeometry(.035,.05,.9,12),brightMetal,moduleGroup,[0,.92,.75]);
+  mesh(new THREE.TorusGeometry(.28,.035,8,28),new THREE.MeshBasicMaterial({color:0x55dfff}),moduleGroup,[0,1.34,.75]);
+  mesh(new THREE.SphereGeometry(.11,16,12),new THREE.MeshBasicMaterial({color:0x9ff5ff}),moduleGroup,[0,1.34,.75]);
+ }
+ engineGlow.intensity=(engines==='power'?72:engines==='boost'?48:30)+(boosters==='plasma'?24:boosters==='reinforced'?8:0);
  $('shipname').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase();
  $('previewCaption').textContent=($('shipname').textContent)+' · DESIGN SAVED';
 }const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
@@ -254,8 +302,8 @@ const aliens=[];
 ship.position.set(station.position.x,station.position.y,station.position.z-82);
 const velocity=new THREE.Vector3(),clock=new THREE.Clock(),keys={};let started=false,fuel=100,maxFuel=100,data=0,beaconScans=0,credits=0,upgraded=false,engineUpgrade=0,tankUpgrade=0,boosting=false,thrusting=false,cruise=false,toastTimer=0,steer={x:0,y:0},flight={x:0,y:0},missionDone=false;
 const SAVE_KEY='battleships-save-v1';
-function saveProgress(){try{const state={fuel,maxFuel,data,beaconScans,credits,upgraded,engineUpgrade,tankUpgrade,missionDone,position:ship.position.toArray(),beacons:beacons.map(b=>b.scanned),aliens:aliens.map(a=>a.scanned),ship:{name:$('buildName').value,color:$('buildColor').value,body:$('buildBody').value,wings:$('buildWings').value,engines:$('buildEngines').value},mission:$('mission').textContent};localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
-function loadProgress(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const v=JSON.parse(raw);if(!v||typeof v!=='object')return;fuel=Number.isFinite(v.fuel)?v.fuel:100;maxFuel=Number.isFinite(v.maxFuel)?v.maxFuel:100;data=Number.isFinite(v.data)?v.data:0;credits=Number.isFinite(v.credits)?v.credits:0;upgraded=!!v.upgraded;engineUpgrade=Math.max(0,Math.min(2,Number(v.engineUpgrade)||0));tankUpgrade=Math.max(0,Math.min(2,Number(v.tankUpgrade)||0));missionDone=!!v.missionDone;if(Array.isArray(v.position)&&v.position.length===3&&v.position.every(Number.isFinite))ship.position.fromArray(v.position);if(Array.isArray(v.beacons))beacons.forEach((b,i)=>{b.scanned=!!v.beacons[i];b.group.visible=!b.scanned});if(Array.isArray(v.aliens))aliens.forEach((a,i)=>{a.scanned=!!v.aliens[i];a.group.visible=!a.scanned});beaconScans=Number.isFinite(v.beaconScans)?v.beaconScans:beacons.filter(b=>b.scanned).length;if(v.ship){$('buildName').value=String(v.ship.name||'EXPLORER I').slice(0,22);['color','body','wings','engines'].forEach(k=>{const el=$('build'+k[0].toUpperCase()+k.slice(1));if(el&&Array.from(el.options).some(o=>o.value===v.ship[k]))el.value=v.ship[k];});}if(typeof v.mission==='string')$('mission').textContent=v.mission;applyShipBuild();$('shipname').textContent=$('buildName').value.toUpperCase();$('fuel').textContent=Math.round(fuel/maxFuel*100);$('data').textContent=beaconScans+'/3';$('credits').textContent=credits;}catch(e){}}
+function saveProgress(){try{const state={fuel,maxFuel,data,beaconScans,credits,upgraded,engineUpgrade,tankUpgrade,missionDone,position:ship.position.toArray(),beacons:beacons.map(b=>b.scanned),aliens:aliens.map(a=>a.scanned),ship:{name:$('buildName').value,color:$('buildColor').value,body:$('buildBody').value,wings:$('buildWings').value,engines:$('buildEngines').value,boosters:$('buildBoosters').value,modules:$('buildModules').value},mission:$('mission').textContent};localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function loadProgress(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const v=JSON.parse(raw);if(!v||typeof v!=='object')return;fuel=Number.isFinite(v.fuel)?v.fuel:100;maxFuel=Number.isFinite(v.maxFuel)?v.maxFuel:100;data=Number.isFinite(v.data)?v.data:0;credits=Number.isFinite(v.credits)?v.credits:0;upgraded=!!v.upgraded;engineUpgrade=Math.max(0,Math.min(2,Number(v.engineUpgrade)||0));tankUpgrade=Math.max(0,Math.min(2,Number(v.tankUpgrade)||0));missionDone=!!v.missionDone;if(Array.isArray(v.position)&&v.position.length===3&&v.position.every(Number.isFinite))ship.position.fromArray(v.position);if(Array.isArray(v.beacons))beacons.forEach((b,i)=>{b.scanned=!!v.beacons[i];b.group.visible=!b.scanned});if(Array.isArray(v.aliens))aliens.forEach((a,i)=>{a.scanned=!!v.aliens[i];a.group.visible=!a.scanned});beaconScans=Number.isFinite(v.beaconScans)?v.beaconScans:beacons.filter(b=>b.scanned).length;if(v.ship){$('buildName').value=String(v.ship.name||'EXPLORER I').slice(0,22);['color','body','wings','engines','boosters','modules'].forEach(k=>{const el=$('build'+k[0].toUpperCase()+k.slice(1));if(el&&Array.from(el.options).some(o=>o.value===v.ship[k]))el.value=v.ship[k];});}if(typeof v.mission==='string')$('mission').textContent=v.mission;applyShipBuild();$('shipname').textContent=$('buildName').value.toUpperCase();$('fuel').textContent=Math.round(fuel/maxFuel*100);$('data').textContent=beaconScans+'/3';$('credits').textContent=credits;}catch(e){}}
 loadProgress();
 addEventListener('pagehide',saveProgress);
 setInterval(saveProgress,8000);
@@ -285,7 +333,7 @@ $('buildShip').addEventListener('click',openShipBuilder);
 $('openBuilder').addEventListener('click',openShipBuilder);
 $('builderCancel').addEventListener('click',closeShipBuilder);
 $('builderApply').addEventListener('click',()=>{applyShipBuild();saveProgress();closeShipBuilder();say('🟢 ✔ SHIP DESIGN SAVED · '+$('shipname').textContent);});
-function updateBuilderPreview(){const body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;$('previewCaption').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase()+' · '+body.toUpperCase()+' BODY / '+wings.toUpperCase()+' WINGS / '+engines.toUpperCase()+' ENGINES';if(builderOpen)applyShipBuild();}
+function updateBuilderPreview(){const body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value,boosters=$('buildBoosters').value,modules=$('buildModules').value;$('previewCaption').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase()+' · '+body.toUpperCase()+' / '+wings.toUpperCase()+' / '+engines.toUpperCase()+' / '+boosters.toUpperCase()+' / '+modules.toUpperCase();if(builderOpen)applyShipBuild();}
 document.querySelectorAll('.partCard[data-target]').forEach(card=>card.addEventListener('click',()=>{const target=$(card.dataset.target);target.value=card.dataset.value;document.querySelectorAll('.partCard[data-target="'+card.dataset.target+'"]').forEach(item=>item.classList.toggle('selected',item===card));updateBuilderPreview();}));
 ['buildColor','buildName'].forEach(id=>$(id).addEventListener('input',updateBuilderPreview));
 renderer.domElement.addEventListener('pointerdown',e=>{if(!builderOpen)return;builderPointer=e.pointerId;builderLastX=e.clientX;builderLastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});renderer.domElement.addEventListener('pointermove',e=>{if(!builderOpen||builderPointer!==e.pointerId)return;const dx=e.clientX-builderLastX,dy=e.clientY-builderLastY;builderLastX=e.clientX;builderLastY=e.clientY;builderYaw-=dx*.008;builderPitch=THREE.MathUtils.clamp(builderPitch+dy*.006,-.35,.85);aimBuilderCamera();});const releaseBuilderPointer=e=>{if(builderPointer===e.pointerId)builderPointer=null;};renderer.domElement.addEventListener('pointerup',releaseBuilderPointer);renderer.domElement.addEventListener('pointercancel',releaseBuilderPointer);
