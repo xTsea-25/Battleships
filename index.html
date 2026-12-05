@@ -814,11 +814,24 @@ function startGame(){
  const screen=$('screen'),loading=$('loading'),bar=$('loadbar');
  screen.style.display='none';loading.style.display='flex';
  const startupWatchdog=setTimeout(()=>{if(loading.style.display!=='none')showLaunchFailure('Flight startup took too long on this device. Reload and try again.');},30000);
- try{startSpaceMusic();requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{
-  try{loading.style.display='none';clearTimeout(startupWatchdog);$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate();}
-  catch(error){clearTimeout(startupWatchdog);showLaunchFailure('Flight startup error: '+(error&&error.message?error.message:'unknown error'));}
- },850);}
- catch(error){clearTimeout(startupWatchdog);showLaunchFailure('Flight startup error: '+(error&&error.message?error.message:'unknown error'));}
+ // Audio is optional: a blocked audio context must never prevent flight launch.
+ try{startSpaceMusic();}catch(audioError){console.warn('BATTLESHIPS: audio unavailable',audioError);}
+ requestAnimationFrame(()=>{bar.style.width='100%';});
+ // Reveal the already-built 3D scene immediately instead of waiting on audio or another timer.
+ try{
+  loading.style.display='none';
+  clearTimeout(startupWatchdog);
+  $('hud').style.display='block';
+  started=true;
+  clock.start();
+  say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');
+  animate();
+  renderMainScene();
+ }catch(error){
+  clearTimeout(startupWatchdog);
+  started=false;
+  showLaunchFailure('Flight startup error: '+(error&&error.message?error.message:'unknown error'));
+ }
 }
 // iPad/Safari can occasionally miss a synthesized click; accept touch and pointer activation too.
 window.startBattleships=startGame;
