@@ -736,7 +736,7 @@ window.startBattleships=startGame;
 window.dispatchEvent(new Event('battleships-ready'));
 const startButton=$('start');
 ['click','pointerup','touchend'].forEach(type=>startButton.addEventListener(type,e=>{e.preventDefault();startGame()},{passive:false}));
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(builderOpen)renderShipPreview();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));composer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(builderOpen)renderShipPreview();renderer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.35));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(Math.min(devicePixelRatio,isMobileDevice?1:1.25));composer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 ship.traverse(o=>{if(o.isMesh)o.castShadow=true});station.traverse(o=>{if(o.isMesh)o.castShadow=true});
 // Intro camera frames the actual parked ship inside its hangar before launch.
 camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);
