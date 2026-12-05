@@ -140,7 +140,7 @@ starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));sc
 function makeNebula(colorA,colorB){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');for(let i=0;i<34;i++){const px=90+Math.random()*332,py=90+Math.random()*332,r=35+Math.random()*115,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,colorA);g.addColorStop(.55,colorB);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}const t=new THREE.CanvasTexture(c);return new THREE.SpriteMaterial({map:t,transparent:true,opacity:.25,depthWrite:false,blending:THREE.AdditiveBlending})}
 for(const n of [{p:[-1500,650,-2900],c:['rgba(60,130,255,.28)','rgba(40,80,180,.1)'],sc:[1100,700,1]},{p:[1550,-500,-3300],c:['rgba(30,190,220,.22)','rgba(30,100,160,.08)'],sc:[1300,850,1]},{p:[100,1100,-4200],c:['rgba(150,75,220,.18)','rgba(80,45,150,.08)'],sc:[1500,900,1]}]){const sp=new THREE.Sprite(makeNebula(...n.c));sp.position.set(...n.p);sp.scale.set(...n.sc);scene.add(sp)}
 const asteroidGroup=new THREE.Group();scene.add(asteroidGroup);
-for(let i=0;i<95;i++){const r=THREE.MathUtils.randFloat(9,34),g=new THREE.IcosahedronGeometry(r,1);const positions=g.attributes.position;for(let j=0;j<positions.count;j++){const k=THREE.MathUtils.randFloat(.82,1.18);positions.setXYZ(j,positions.getX(j)*k,positions.getY(j)*k,positions.getZ(j)*k)}g.computeVertexNormals();const rock=mesh(g,mat(new THREE.Color().setHSL(.57,THREE.MathUtils.randFloat(.08,.22),THREE.MathUtils.randFloat(.22,.42))),asteroidGroup,[THREE.MathUtils.randFloat(-1250,1250),THREE.MathUtils.randFloat(-650,650),THREE.MathUtils.randFloat(-2100,650)]);rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002)}
+for(let i=0;i<95;i++){const r=THREE.MathUtils.randFloat(9,34),g=new THREE.IcosahedronGeometry(r,1);const positions=g.attributes.position;for(let j=0;j<positions.count;j++){const k=THREE.MathUtils.randFloat(.82,1.18);positions.setXYZ(j,positions.getX(j)*k,positions.getY(j)*k,positions.getZ(j)*k)}g.computeVertexNormals();const rock=mesh(g,mat(new THREE.Color().setHSL(.57,THREE.MathUtils.randFloat(.08,.22),THREE.MathUtils.randFloat(.22,.42))),asteroidGroup,[THREE.MathUtils.randFloat(-1250,1250),THREE.MathUtils.randFloat(-650,650),THREE.MathUtils.randFloat(-2100,650)]);rock.userData.radius=r*1.2;rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);rock.userData.spin=new THREE.Vector3(Math.random()*.002,Math.random()*.002,Math.random()*.002)}
 const beacons=[];const beaconPositions=[[-280,55,-540],[740,-140,-1220],[-920,360,-2050]];
 beaconPositions.forEach((p,i)=>{const g=new THREE.Group();g.position.set(...p);scene.add(g);const orb=mesh(new THREE.IcosahedronGeometry(10,2),new THREE.MeshStandardMaterial({color:0x62e8ff,emissive:0x087ca8,emissiveIntensity:2,metalness:.4,roughness:.2}),g,[0,0,0]);const halo=mesh(new THREE.TorusGeometry(22,1.4,8,48),new THREE.MeshBasicMaterial({color:0x6ceaff}),g,[0,0,0]);halo.rotation.x=.8;const light=new THREE.PointLight(0x40cfff,20,100);g.add(light);beacons.push({group:g,orb,halo,scanned:false,index:i})});
 // Alien lifeforms are visible discoveries scattered through deep space.
@@ -163,24 +163,67 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','Arr
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
+function blockedAt(position){
+ const shipRadius=4.2;
+ // Solid planet surface.
+ if(position.distanceTo(planetGroup.position)<264+shipRadius)return true;
+ // Asteroid field: rocks have physical collision radii.
+ for(const rock of asteroidGroup.children){
+   const center=rock.position;
+   if(position.distanceTo(center)<(rock.userData.radius||20)+shipRadius)return true;
+ }
+ // Station ring and central body, checked in station-local coordinates.
+ station.updateWorldMatrix(true,false);
+ const local=station.worldToLocal(position.clone());
+ const radial=Math.hypot(local.x,local.y);
+ if(Math.abs(radial-64)<11 && Math.abs(local.z)<11)return true;
+ if(Math.abs(local.x)<73 && Math.abs(local.y)<15 && Math.abs(local.z)<13)return true;
+ // Launch hangar walls, floor, ceiling and entrance crossbar.
+ hangar.updateWorldMatrix(true,false);
+ const bay=hangar.worldToLocal(position.clone());
+ if(Math.abs(bay.z)<39){
+   if(Math.abs(bay.x)>11.1 || bay.y<-5.0 || bay.y>5.0)return true;
+ }
+ if(bay.z>34.5 && bay.z<40 && Math.abs(bay.x)<15 && Math.abs(bay.y)<8)return true;
+ // Station side structures and solar-panel frames.
+ if(Math.abs(local.x)>115 && Math.abs(local.x)<255 && Math.abs(local.y)<5 && Math.abs(local.z)<27)return true;
+ return false;
+}
+let collisionNoticeAt=0;
 function update(dt){
- // Gentle, player-controlled forward flight. No automatic acceleration.
- ship.rotation.set(0,0,0);
- const thrust=thrusting||keys.w||keys.arrowup;
+ // The joystick and arrow keys turn the ship; thrust always follows its nose.
+ const turnRate=.018*dt;
+ const yaw=(steer.x+(keys.arrowright?1:0)-(keys.arrowleft?1:0));
+ const pitch=(steer.y+(keys.arrowdown?1:0)-(keys.arrowup?1:0));
+ ship.rotation.y-=yaw*turnRate;
+ ship.rotation.x+=pitch*turnRate;
+ ship.rotation.x=THREE.MathUtils.clamp(ship.rotation.x,-1.15,1.15);
+ const thrust=thrusting||keys.w;
  const boost=(boosting||keys.shift)&&fuel>0&&thrust;
  const power=boost?.055:.018;
- if(thrust){velocity.z-=power*dt;if(boost)fuel=Math.max(0,fuel-.7*dt);else fuel=Math.min(100,fuel+.025*dt)}
- else fuel=Math.min(100,fuel+.025*dt);
- velocity.x+=(steer.x*.006+(keys.arrowright ? 0.006 : 0)+(keys.arrowleft ? -0.006 : 0))*dt;
- velocity.y+=(-steer.y*.006+(keys.arrowdown ? 0.006 : 0)+(keys.arrowup ? -0.006 : 0))*dt;
- velocity.x*=Math.pow(.91,dt);velocity.y*=Math.pow(.91,dt);
- if(keys[' '])velocity.multiplyScalar(Math.pow(.78,dt));else velocity.multiplyScalar(Math.pow(.985,dt));
+ if(thrust){
+   const forward=new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion);
+   velocity.addScaledVector(forward,power*dt);
+   if(boost)fuel=Math.max(0,fuel-.7*dt);
+   else fuel=Math.min(100,fuel+.025*dt);
+ }else fuel=Math.min(100,fuel+.025*dt);
+ velocity.multiplyScalar(Math.pow(keys[' ']?.78:.985,dt));
  const max=boost?.9:.32;if(velocity.length()>max)velocity.setLength(max);
- ship.position.addScaledVector(velocity,dt);
+ const nextPosition=ship.position.clone().addScaledVector(velocity,dt);
+ if(blockedAt(nextPosition)){
+   // Stop at the surface instead of allowing the ship to pass through it.
+   velocity.multiplyScalar(-.12);
+   if(performance.now()-collisionNoticeAt>1300){say('HULL CONTACT · COLLISION DETECTED');collisionNoticeAt=performance.now()}
+ }else ship.position.copy(nextPosition);
  asteroidGroup.children.forEach(a=>{a.rotation.x+=a.userData.spin.x*dt;a.rotation.y+=a.userData.spin.y*dt;a.rotation.z+=a.userData.spin.z*dt});
- beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});aliens.forEach(a=>{if(a.group.visible){a.group.position.y+=Math.sin(performance.now()*.001+a.group.userData.phase)*.025;a.group.rotation.y+=.003*dt;a.group.userData.aura.rotation.z+=.012*dt}});
- planet.rotation.y+=.0003*dt;cloudLayer.rotation.y-=.00042*dt;engineFlames.forEach((flame,i)=>{flame.scale.y=(boost?1.45:1)*(.9+Math.sin(performance.now()*.012+i)*.08)});
- const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);camera.position.copy(ship.position).add(camOffset);const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);camera.lookAt(look);
+ beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});
+ aliens.forEach(a=>{if(a.group.visible){a.group.position.y+=Math.sin(performance.now()*.001+a.group.userData.phase)*.025;a.group.rotation.y+=.003*dt;a.group.userData.aura.rotation.z+=.012*dt}});
+ planet.rotation.y+=.0003*dt;cloudLayer.rotation.y-=.00042*dt;
+ engineFlames.forEach((flame,i)=>{flame.scale.y=(boost?1.45:1)*(.9+Math.sin(performance.now()*.012+i)*.08)});
+ const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);
+ camera.position.copy(ship.position).add(camOffset);
+ const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);
+ camera.lookAt(look);
  $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel);$('data').textContent=data+'/3';$('credits').textContent=credits;
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
 }
