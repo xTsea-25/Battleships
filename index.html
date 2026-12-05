@@ -58,7 +58,7 @@ const sun=new THREE.DirectionalLight(0xffe6c4,3.1);sun.position.set(-500,800,300
 const fill=new THREE.PointLight(0x3c9dff,1800,1800);fill.position.set(200,120,400);scene.add(fill);
 const mat=(color,roughness=.65,metalness=.2)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const ship=new THREE.Group();scene.add(ship);
-const hullMat=mat(0x9bb8cc,.38,.72),darkMat=mat(0x24394e,.55,.55),glassMat=new THREE.MeshPhysicalMaterial({color:0x37bde9,metalness:.45,roughness:.12,transparent:true,opacity:.8,clearcoat:1});
+const hullMat=mat(0x9bb8cc,.38,.72),darkMat=mat(0x24394e,.55,.55),brightMetal=mat(0xc0d2dc,.24,.88),glassMat=new THREE.MeshPhysicalMaterial({color:0x37bde9,metalness:.45,roughness:.12,transparent:true,opacity:.8,clearcoat:1});
 function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);m.receiveShadow=true;parent.add(m);return m}
 // Sculpted spacecraft hull and swept, beveled wings replace the blocky body.
 mesh(new THREE.SphereGeometry(1,48,32),hullMat,ship,[0,0,.15],[.78,.62,2.55]);
@@ -76,7 +76,7 @@ for(const side of [-1,1]){
 const engineGlow=new THREE.PointLight(0x29aaff,30,26);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
 // Fine aerospace surface details: access panels, seams, antennae and warning lamps.
 const seamMat=new THREE.MeshStandardMaterial({color:0x172b3d,roughness:.82,metalness:.45});
-const brightMetal=mat(0xc0d2dc,.24,.88);
+// brightMetal is declared with the ship materials above.
 for(const side of [-1,1]){
  for(let j=0;j<4;j++){const z=-.55+j*.58;mesh(new THREE.BoxGeometry(.42,.018,.025),seamMat,ship,[side*(1.12+j*.06),.205,z]);}
  for(let j=0;j<3;j++){mesh(new THREE.CylinderGeometry(.035,.035,.018,10),brightMetal,ship,[side*(1.25+j*.12),.22,.18+j*.38]);}
