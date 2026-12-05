@@ -539,7 +539,7 @@ for(let z=-25;z<=25;z+=12){const lamp=mesh(new THREE.BoxGeometry(3,.18,1.2),bayG
  const hangarLight=new THREE.PointLight(0x74cfff,95,95);hangarLight.position.set(0,5,-8);hangar.add(hangarLight);
  const serviceLight=new THREE.PointLight(0xffbd72,38,48);serviceLight.position.set(0,3,29);hangar.add(serviceLight);
 
-const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0<(isMobileDevice?900:4200);i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
+const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<(isMobileDevice?900:4200);i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2,sizeAttenuation:false,transparent:true,opacity:.88})));
 
 // Distant procedural nebulae add depth to the star field without external assets.
