@@ -60,7 +60,10 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
  <div class="partSection"><div class="partTitle">ROCKET BODY</div><div class="partCards">
 <button class="partCard selected" data-target="buildBody" data-value="balanced"><svg viewBox="0 0 100 55"><path d="M50 3Q60 17 58 43L78 51 75 54 55 48 50 54 45 48 25 54 22 51 42 43Q40 17 50 3Z" fill="#b9d1df" stroke="#e7f7ff"/><path d="M50 17Q61 25 53 34L50 37 47 34Q39 25 50 17Z" fill="#38bde8"/></svg><span>EXPLORER</span></button>
 <button class="partCard" data-target="buildBody" data-value="heavy"><svg viewBox="0 0 100 55"><path d="M50 3Q65 16 67 43L81 50 78 54 62 50 60 54 40 54 38 50 22 54 19 50 33 43Q35 16 50 3Z" fill="#9bb3c5" stroke="#e7f7ff"/></svg><span>HEAVY LIFTER</span></button>
-<button class="partCard" data-target="buildBody" data-value="sleek"><svg viewBox="0 0 100 55"><path d="M50 1Q57 20 54 46L68 53 65 55 52 50 50 55 48 50 35 55 32 53 46 46Q43 20 50 1Z" fill="#c6dce8" stroke="#e7f7ff"/></svg><span>INTERCEPTOR</span></button></div></div>
+<button class="partCard" data-target="buildBody" data-value="sleek"><svg viewBox="0 0 100 55"><path d="M50 1Q57 20 54 46L68 53 65 55 52 50 50 55 48 50 35 55 32 53 46 46Q43 20 50 1Z" fill="#c6dce8" stroke="#e7f7ff"/></svg><span>INTERCEPTOR</span></button>
+<button class="partCard" data-target="buildBody" data-value="longrange"><svg viewBox="0 0 100 55"><path d="M50 2Q61 17 60 43L73 50 70 54 55 49 50 54 45 49 30 54 27 50 40 43Q39 17 50 2Z" fill="#a8c6d8" stroke="#e7f7ff"/><path d="M50 8v38" stroke="#e7f7ff" stroke-width="3"/></svg><span>LONG-RANGE</span></button>
+<button class="partCard" data-target="buildBody" data-value="scout"><svg viewBox="0 0 100 55"><path d="M50 3Q57 18 54 40L67 49 63 52 52 46 50 52 48 46 37 52 33 49 46 40Q43 18 50 3Z" fill="#c3d8e4" stroke="#e7f7ff"/></svg><span>SCOUT</span></button>
+<button class="partCard" data-target="buildBody" data-value="armored"><svg viewBox="0 0 100 55"><path d="M50 3Q65 17 67 42L82 50 77 55 59 49 50 55 41 49 23 55 18 50 33 42Q35 17 50 3Z" fill="#899eae" stroke="#e7f7ff"/><path d="M31 29h38" stroke="#dff5ff" stroke-width="4"/></svg><span>ARMORED</span></button></div></div>
 <div class="partSection"><div class="partTitle">WINGS & FLIGHT SURFACES</div><div class="partCards">
 <button class="partCard selected" data-target="buildWings" data-value="swept"><svg viewBox="0 0 100 55"><path d="M50 4 57 23 94 47 91 52 54 39 50 50 46 39 9 52 6 47 43 23Z" fill="#9bb8cc" stroke="#e6f7ff"/></svg><span>SWEPT</span></button>
 <button class="partCard" data-target="buildWings" data-value="wide"><svg viewBox="0 0 100 55"><path d="M50 4 55 24 99 37 98 45 55 39 50 51 45 39 2 45 1 37 45 24Z" fill="#9bb8cc" stroke="#e6f7ff"/></svg><span>WIDE</span></button>
@@ -147,6 +150,7 @@ for(const side of [-1,1]){
  const glow=new THREE.Mesh(new THREE.SphereGeometry(.25,24,18),new THREE.MeshBasicMaterial({color:0x39caff}));glow.position.set(side*1.02,-.02,3.48);ship.add(glow);
 }
 const boosterGroup=new THREE.Group();ship.add(boosterGroup);\nconst moduleGroup=new THREE.Group();ship.add(moduleGroup);
+const hullDetailGroup=new THREE.Group();ship.add(hullDetailGroup);
 const engineGlow=new THREE.PointLight(0x29aaff,30,26);engineGlow.position.set(0,0,3.3);ship.add(engineGlow);
 const builderColors={silver:0x9bb8cc,blue:0x397da8,red:0x9b3948,gold:0xb99a54,white:0xdce8ee,green:0x438b70};
 function applyShipBuild(){
@@ -156,7 +160,21 @@ function applyShipBuild(){
  // Change the actual fuselage proportions while keeping the wings and cockpit aligned.
  if(body==='heavy'){hullBody.scale.set(.98,.76,2.68);noseCone.scale.set(1.12,1.12,1.08);}
  else if(body==='sleek'){hullBody.scale.set(.62,.48,2.95);noseCone.scale.set(.82,.82,1.22);}
+ else if(body==='longrange'){hullBody.scale.set(.88,.7,3.25);noseCone.scale.set(.94,.94,1.18);}
+ else if(body==='scout'){hullBody.scale.set(.58,.52,2.08);noseCone.scale.set(.78,.78,.92);}
+ else if(body==='armored'){hullBody.scale.set(1.08,.88,2.62);noseCone.scale.set(1.18,1.12,1.08);}
  else{hullBody.scale.set(.78,.62,2.55);noseCone.scale.set(1,1,1);}
+ // Step 7: distinct hull silhouettes and physical armor / exploration details.
+ hullDetailGroup.clear();
+ if(body==='longrange'){
+  mesh(new THREE.CylinderGeometry(.16,.22,3.1,20),brightMetal,hullDetailGroup,[0,.66,.55]).rotation.x=Math.PI/2;
+  for(const side of [-1,1]){mesh(new THREE.CylinderGeometry(.22,.28,1.8,20),darkMat,hullDetailGroup,[side*1.02,-.05,.72]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.24,.045,8,24),brightMetal,hullDetailGroup,[side*1.02,-.05,-.18]).rotation.x=Math.PI/2;}
+ }else if(body==='scout'){
+  for(const side of [-1,1]){const fin=mesh(new THREE.BoxGeometry(.16,.48,1.25),brightMetal,hullDetailGroup,[side*.67,.12,.72]);fin.rotation.z=side*.24;mesh(new THREE.SphereGeometry(.13,14,10),lightMat,hullDetailGroup,[side*.7,.4,.08]);}
+ }else if(body==='armored'){
+  for(const side of [-1,1]){const plate=mesh(new THREE.BoxGeometry(.28,.2,2.2),brightMetal,hullDetailGroup,[side*.82,.12,.3]);plate.rotation.y=side*.08;mesh(new THREE.BoxGeometry(.12,.13,1.55),darkMat,hullDetailGroup,[side*1.01,-.02,.55]);}
+  mesh(new THREE.BoxGeometry(.95,.16,.72),brightMetal,hullDetailGroup,[0,.54,.72]);
+ }
  // Step 2: give each wing choice a distinct silhouette and visible aerospace details.
  wingMesh.scale.set(wings==='wide'?1.38:wings==='compact'?.72:1,1,wings==='wide'?.94:wings==='compact'?1.12:1);
  boosterGroup.clear();
