@@ -38,7 +38,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 .builderField input,.builderField select{width:100%;min-width:0;padding:12px;border-radius:9px;border:1px solid #6bbdff66;background:#0b1b2d;color:#eaf5ff;font-size:14px}
 .builderActions{display:flex;gap:10px;margin-top:18px}.builderActions button{flex:1}
 #builderPreview{height:105px;border:1px solid #5aaee866;border-radius:10px;margin:12px 0;background:radial-gradient(ellipse,#1d5275,#071323 70%);display:flex;align-items:center;justify-content:center;color:#8bdcff;font-size:12px;letter-spacing:.18em}
-@media(max-width:480px){.builderGrid{grid-template-columns:1fr 1fr}#builderPanel{padding:17px}}
+#builderPreview{height:150px;position:relative;overflow:hidden;flex-direction:column;gap:5px}#builderPreview svg{width:min(300px,85%);height:105px;filter:drop-shadow(0 5px 10px #0009)}#previewCaption{font-size:10px;letter-spacing:.14em;color:#b8e8ff}.partSection{margin-top:14px}.partTitle{font-size:11px;font-weight:900;letter-spacing:.13em;color:#8bd6ff;margin:0 0 8px}.partCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.partCard{min-width:0;padding:8px 5px;background:linear-gradient(160deg,#17334c,#081523);border:1px solid #47718b;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:5px}.partCard.selected{border:2px solid #73dcff;background:linear-gradient(160deg,#245c7b,#10253a);box-shadow:0 0 14px #40caff44}.partCard svg{width:100%;height:54px;display:block}.partCard span{font-size:10px;text-align:center;color:#d8efff}.partHidden{display:none!important}\n@media(max-width:480px){.builderGrid{grid-template-columns:1fr 1fr}#builderPanel{padding:17px}}
 @media(max-width:650px){#mission{top:108px;max-width:65vw;font-size:10px}#stats{font-size:10px;min-width:140px}#right{font-size:9px}#actions{top:165px;right:9px}button{padding:10px;font-size:10px}.stick{width:108px;height:108px}.knob{width:46px;height:46px}#sticks{padding:0 10px;bottom:19px}}
 </style>
 </head>
@@ -48,15 +48,30 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div id="builder"><div id="builderPanel" class="glass">
  <div class="eyebrow">ORBITAL SHIPYARD · DESIGN BAY</div><h2>BUILD YOUR ROCKET</h2>
  <p class="builderIntro">Make it yours. Change the hull, wings, engines and ship name, then save your design.</p>
- <div id="builderPreview">YOUR SHIP · LIVE PREVIEW</div>
+ <div id="builderPreview"><svg viewBox="0 0 100 62"><path d="M50 3Q60 18 54 42L86 53l-3 4-29-11-4 13-4-13-29 11-3-4 32-11Q40 18 50 3Z" fill="#9bb8cc" stroke="#eaf8ff" stroke-width="1.5"/><path d="M50 17Q59 26 53 35L50 39 47 35Q41 26 50 17Z" fill="#39c9f2"/></svg><span id="previewCaption">EXPLORER I · YOUR SHIP</span></div>
  <div class="builderGrid">
   <label class="builderField">SHIP NAME<input id="buildName" maxlength="22" value="EXPLORER I"></label>
   <label class="builderField">HULL COLOR<select id="buildColor"><option value="silver">Titanium silver</option><option value="blue">Deep-space blue</option><option value="red">Crimson red</option><option value="gold">Solar gold</option><option value="white">Arctic white</option><option value="green">Emerald green</option></select></label>
-  <label class="builderField">ROCKET BODY<select id="buildBody"><option value="balanced">Explorer · balanced</option><option value="heavy">Heavy lifter · bulky</option><option value="sleek">Interceptor · sleek</option></select></label>
-  <label class="builderField">WING DESIGN<select id="buildWings"><option value="swept">Swept wings</option><option value="wide">Wide wings</option><option value="compact">Compact wings</option></select></label>
-  <label class="builderField">ENGINE SETUP<select id="buildEngines"><option value="standard">Standard engines</option><option value="boost">Twin booster rockets</option><option value="power">High-power engines</option></select></label>
+  <label class="builderField partHidden">ROCKET BODY<select id="buildBody"><option value="balanced">Explorer</option><option value="heavy">Heavy lifter</option><option value="sleek">Interceptor</option></select></label>
+  <label class="builderField partHidden">WING DESIGN<select id="buildWings"><option value="swept">Swept</option><option value="wide">Wide</option><option value="compact">Compact</option></select></label>
+  <label class="builderField partHidden">ENGINE SETUP<select id="buildEngines"><option value="standard">Standard</option><option value="boost">Twin boosters</option><option value="power">Power core</option></select></label>
  </div>
- <div class="builderActions"><button id="builderCancel">BACK</button><button id="builderApply">SAVE MY SHIP</button></div>
+ <div class="builderAction<div class="partSection"><div class="partTitle">ROCKET BODY</div><div class="partCards">
+<button class="partCard selected" data-target="buildBody" data-value="balanced"><svg viewBox="0 0 100 55"><path d="M50 3Q60 17 58 43L78 51 75 54 55 48 50 54 45 48 25 54 22 51 42 43Q40 17 50 3Z" fill="#b9d1df" stroke="#e7f7ff"/><path d="M50 17Q61 25 53 34L50 37 47 34Q39 25 50 17Z" fill="#38bde8"/></svg><span>EXPLORER</span></button>
+<button class="partCard" data-target="buildBody" data-value="heavy"><svg viewBox="0 0 100 55"><path d="M50 3Q65 16 67 43L81 50 78 54 62 50 60 54 40 54 38 50 22 54 19 50 33 43Q35 16 50 3Z" fill="#9bb3c5" stroke="#e7f7ff"/></svg><span>HEAVY LIFTER</span></button>
+<button class="partCard" data-target="buildBody" data-value="sleek"><svg viewBox="0 0 100 55"><path d="M50 1Q57 20 54 46L68 53 65 55 52 50 50 55 48 50 35 55 32 53 46 46Q43 20 50 1Z" fill="#c6dce8" stroke="#e7f7ff"/></svg><span>INTERCEPTOR</span></button></div></div>
+<div class="partSection"><div class="partTitle">WINGS & FLIGHT SURFACES</div><div class="partCards">
+<button class="partCard selected" data-target="buildWings" data-value="swept"><svg viewBox="0 0 100 55"><path d="M50 4 57 23 94 47 91 52 54 39 50 50 46 39 9 52 6 47 43 23Z" fill="#9bb8cc" stroke="#e6f7ff"/></svg><span>SWEPT</span></button>
+<button class="partCard" data-target="buildWings" data-value="wide"><svg viewBox="0 0 100 55"><path d="M50 4 55 24 99 37 98 45 55 39 50 51 45 39 2 45 1 37 45 24Z" fill="#9bb8cc" stroke="#e6f7ff"/></svg><span>WIDE</span></button>
+<button class="partCard" data-target="buildWings" data-value="compact"><svg viewBox="0 0 100 55"><path d="M50 4 56 24 75 43 71 48 54 39 50 51 46 39 29 48 25 43 44 24Z" fill="#9bb8cc" stroke="#e6f7ff"/></svg><span>COMPACT</span></button></div></div>
+<div class="partSection"><div class="partTitle">ENGINES & BLASTER DESIGNS</div><div class="partCards">
+<button class="partCard selected" data-target="buildEngines" data-value="standard"><svg viewBox="0 0 100 55"><path d="M35 8h30v30H35z" fill="#9bb8cc" stroke="#eaf8ff"/><path d="M40 38 50 53 60 38Z" fill="#38bde8"/></svg><span>STANDARD</span></button>
+<button class="partCard" data-target="buildEngines" data-value="boost"><svg viewBox="0 0 100 55"><path d="M18 12h17v26H18zM65 12h17v26H65z" fill="#a8c2d2" stroke="#eaf8ff"/><path d="M21 38 26 54 32 38ZM68 38 74 54 79 38Z" fill="#38caff"/></svg><span>TWIN BOOSTERS</span></button>
+<button class="partCard" data-target="buildEngines" data-value="power"><svg viewBox="0 0 100 55"><path d="M28 8h44v30H28z" fill="#b5cbd8" stroke="#eaf8ff"/><path d="M33 38 42 55 50 38 58 55 67 38Z" fill="#48d8ff"/></svg><span>POWER CORE</span></button></div></div>
+<div class="partSection"><div class="partTitle">BLASTER MODULE CONCEPTS</div><div class="partCards">
+<div class="partCard"><svg viewBox="0 0 100 55"><path d="M12 22h76v12H12z" fill="#718fa4" stroke="#d7f2ff"/><path d="M87 24h10v8H87z" fill="#51d9ff"/></svg><span>DUAL PULSE</span></div>
+<div class="partCard"><svg viewBox="0 0 100 55"><path d="M18 25h64v9H18z" fill="#879eae" stroke="#eaf8ff"/><path d="M82 25h12v9H82z" fill="#ffbf68"/></svg><span>HEAVY BEAM</span></div>
+<div class="partCard"><svg viewBox="0 0 100 55"><path d="M12 18h76v18H12z" fill="#8299a9" stroke="#eaf8ff"/><path d="M12 22 2 27l10 5M88 22l10 5-10 5" fill="#3acfff"/></svg><span>SCANNER POD</span></div></div><div class="small">Blaster modules are visual design concepts for now; they are not active game equipment yet.</div></div>s"><button id="builderCancel">BACK</button><button id="builderApply">SAVE MY SHIP</button></div>
  </div></div>
 <div id="loading" style="display:none;position:fixed;inset:0;z-index:5;background:#020611;align-items:center;justify-content:center;text-align:center;color:#d9f3ff;font-weight:800;letter-spacing:.2em"><div><div style="font-size:clamp(24px,6vw,42px);text-shadow:0 0 24px #3abaff">BATTLESHIPS</div><div style="font-size:11px;color:#83b9d7;margin-top:18px">INITIALIZING FLIGHT SYSTEMS</div><div style="width:220px;height:3px;background:#18334a;margin:18px auto;overflow:hidden"><div id="loadbar" style="height:100%;width:0;background:#55caff;transition:width .65s ease"></div></div></div></div><div id="hud">
 <div id="stats" class="glass"><strong>FLIGHT SYSTEMS</strong><br>Speed <span id="speed">0</span> m/s<br>Fuel <span id="fuel">100</span>%<br>Data <span id="data">0</span> · Credits <span id="credits">0</span><br>Ship <span id="shipname">EXPLORER I</span></div>
@@ -140,7 +155,7 @@ function applyShipBuild(){
  }
  engineGlow.intensity=engines==='power'?58:engines==='boost'?42:30;
  $('shipname').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase();
- $('builderPreview').textContent=($('shipname').textContent)+' · DESIGN SAVED';
+ $('previewCaption').textContent=($('shipname').textContent)+' · DESIGN SAVED';
 }const trimMat=mat(0x314b61,.32,.86),panelMat=mat(0x607f95,.48,.72),lightMat=new THREE.MeshBasicMaterial({color:0x48dfff});for(const side of [-1,1]){mesh(new THREE.BoxGeometry(.055,.035,2.15),trimMat,ship,[side*.82,.17,.25]);mesh(new THREE.BoxGeometry(.42,.07,.7),panelMat,ship,[side*1.55,.02,.82]);mesh(new THREE.CylinderGeometry(.29,.38,.72,20,1,true),trimMat,ship,[side*.85,-.02,2.55]).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.31,.055,8,24),panelMat,ship,[side*.85,-.02,2.91]).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:side<0?0xff405c:0x43ffbd}),ship,[side*1.83,.02,.5]);}mesh(new THREE.BoxGeometry(.09,.06,2.5),trimMat,ship,[0,.18,.8]);
 // Fine aerospace surface details: access panels, seams, antennae and warning lamps.
 const seamMat=new THREE.MeshStandardMaterial({color:0x172b3d,roughness:.82,metalness:.45});
@@ -239,12 +254,14 @@ function releaseStick(e){if(stickPointer===e.pointerId){stickPointer=null;steer.
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')scan();if(e.key.toLowerCase()==='f')dock()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
-const openShipBuilder=()=>{$('builder').style.display='flex';};
+const openShipBuilder=()=>{$('builder').style.display='flex';updateBuilderPreview();};
 $('buildShip').addEventListener('click',openShipBuilder);
 $('openBuilder').addEventListener('click',openShipBuilder);
 $('builderCancel').addEventListener('click',()=>{$('builder').style.display='none';});
 $('builderApply').addEventListener('click',()=>{applyShipBuild();$('builder').style.display='none';say('SHIP DESIGN SAVED · '+$('shipname').textContent);});
-['buildColor','buildBody','buildWings','buildEngines'].forEach(id=>$(id).addEventListener('change',()=>{const labels={buildColor:'HULL COLOR',buildBody:'BODY',buildWings:'WINGS',buildEngines:'ENGINES'};$('builderPreview').textContent='PREVIEW UPDATED · '+labels[id];}));
+function updateBuilderPreview(){const body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value,color=builderColors[$('buildColor').value]||builderColors.silver,span=wings==='wide'?45:wings==='compact'?24:36;const svg='<svg viewBox="0 0 100 62"><path d="M50 3Q'+(body==='heavy'?65:body==='sleek'?55:60)+' 18 54 42L'+(50+span)+' 53l-3 4-43-11-4 5 44-11Q44 18 50 3Z" fill="#'+color.toString(16).padStart(6,'0')+'" stroke="#eaf8ff" stroke-width="1.5"/><path d="M50 17Q59 26 53 35L50 39 47 35Q41 26 50 17Z" fill="#39c9f2"/><path d="M47 43l3 16 3-16" fill="#45cfff"/>'+(engines==='boost'?'<path d="M24 37h5v13h-5zM71 37h5v13h-5z" fill="#c5dbe7"/><path d="M24 50l3 9 3-9M71 50l3 9 3-9" fill="#38caff"/>':'')+'</svg>';$('builderPreview').querySelector('svg').outerHTML=svg;$('previewCaption').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase()+' · '+body.toUpperCase()+' / '+wings.toUpperCase()+' WINGS';}
+document.querySelectorAll('.partCard[data-target]').forEach(card=>card.addEventListener('click',()=>{const target=$(card.dataset.target);target.value=card.dataset.value;document.querySelectorAll('.partCard[data-target="'+card.dataset.target+'"]').forEach(item=>item.classList.toggle('selected',item===card));updateBuilderPreview();}));
+['buildColor','buildName'].forEach(id=>$(id).addEventListener('input',updateBuilderPreview));
 $('boost').addEventListener('pointerdown',()=>boosting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('boost').addEventListener(n,()=>boosting=false));
 function blockedAt(position){
  const shipRadius=4.2;
