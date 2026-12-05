@@ -104,7 +104,7 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 </div>
 
 <div id="mapPanel" role="dialog" aria-label="Planetary navigation map"><div class="eyebrow">LOST FRONTIER · NAVIGATION SYSTEM</div><h2>PLANETARY MAP</h2><div class="mapSub">Choose a known destination or save your current coordinates as a custom waypoint.</div><div id="mapCanvas"><span class="mapStar planet" style="left:22%;top:37%"></span><span class="mapLabel" style="left:22%;top:37%">HAVEN</span><span class="mapStar station" style="left:57%;top:55%"></span><span class="mapLabel" style="left:57%;top:55%">ORBITAL STATION</span><span class="mapStar" style="left:74%;top:24%"></span><span class="mapLabel" style="left:74%;top:24%">SIGNAL 02</span><span class="mapStar" style="left:39%;top:76%"></span><span class="mapLabel" style="left:39%;top:76%">SIGNAL 01</span><span class="mapStar" style="left:87%;top:72%"></span><span class="mapLabel" style="left:87%;top:72%">SIGNAL 03</span></div><div id="mapStatus">NAVIGATION READY · SELECT A DESTINATION</div><div id="mapList"></div><div class="mapActions"><button id="saveWaypoint">＋ SAVE CURRENT LOCATION</button><button id="closeMap">CLOSE MAP</button></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script>
 (function(){
   // Five launch safeguards: early queue, direct capture launch, touch fallback,
@@ -165,6 +165,7 @@ button{position:relative;z-index:2;touch-action:manipulation!important;pointer-e
 // leave the iPad on the startup screen forever.
 let THREE=null;
 const threeModuleSources=[
+ './vendor/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
  'https://unpkg.com/three@0.160.0/build/three.module.js'
 ];
