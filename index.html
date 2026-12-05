@@ -79,7 +79,7 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 <div id="mission" class="glass">MISSION: Locate and scan 3 signal beacons</div>
 <div id="right" class="glass">BATTLESHIPS // 3D FLIGHT<br><span id="coords">SECTOR 01 · X 0 / Y 0 / Z 0</span></div>
 <div id="toast"></div>
-<div id="actions"><button id="openBuilder">🚀 BUILD YOUR OWN ROCKET</button><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
+<div id="actions"><button id="openBuilder">🚀 BUILD YOUR OWN ROCKET</button><button id="thrust">THRUST</button><button id="scan">SCAN AREA</button><button id="dock">DOCK / UPGRADE</button><button id="boost">BOOST</button><button id="musicToggle" aria-pressed="false">♫ MUSIC: OFF</button><button id="cruise" disabled>AUTO FLIGHT: ON</button></div>
  <div id="sticks"><div class="stick" id="moveStick" aria-label="Ship steering joystick"><div class="knob" id="moveKnob"></div><div class="sticklabel">STEER</div></div></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -151,7 +151,7 @@ function applyShipBuild(){
    const pod=mesh(new THREE.CylinderGeometry(.38,.58,2.8,28),brightMetal,boosterGroup,[side*1.72,-.08,2.25]);
    pod.rotation.x=Math.PI/2;
    mesh(new THREE.TorusGeometry(.4,.08,10,28),brightMetal,boosterGroup,[side*1.72,-.08,3.68]).rotation.x=Math.PI/2;
-   const flame=mesh(new THREE.ConeGeometry(.28,2.2,18),new THREE.MeshBasicMaterial({color:0x39bfff,transparent:true,opacity:.62}),boosterGroup,[side*1.72,-.08,4.5]);flame.rotation.x=-Math.PI/2;
+   addEngineFlame(boosterGroup,side*1.72,-.08,3.88,1.15);
   }
  }
  engineGlow.intensity=engines==='power'?58:engines==='boost'?42:30;
@@ -168,7 +168,7 @@ for(const side of [-1,1]){
 }
 mesh(new THREE.CylinderGeometry(.035,.035,.72,10),seamMat,ship,[0,.58,-1.25]);
 mesh(new THREE.SphereGeometry(.075,12,8),lightMat,ship,[0,.96,-1.25]);
-const engineFlames=[];for(const side of [-1,1]){const flame=mesh(new THREE.ConeGeometry(.22,1.8,16),new THREE.MeshBasicMaterial({color:0x28aaff,transparent:true,opacity:.52}),ship,[side*.85,0,3.65]);flame.rotation.x=-Math.PI/2;engineFlames.push(flame);}
+const engineFlames=[];const flameMats=[new THREE.MeshBasicMaterial({color:0xff8b35,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({color:0x28aaff,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({color:0xd9fbff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false})];function addEngineFlame(parent,x,y,z,size){const layers=[{r:.34,h:2.7},{r:.23,h:2.05},{r:.11,h:1.25}];layers.forEach((layer,i)=>{const f=mesh(new THREE.ConeGeometry(layer.r*size,layer.h*size,20),flameMats[i],parent,[x,y,z]);f.rotation.x=Math.PI/2;f.visible=false;engineFlames.push({mesh:f,base:layer.h*size,phase:Math.random()*6.28});});}for(const side of [-1,1])addEngineFlame(ship,side*1.02,-.02,3.76,1);
 const texCanvas=document.createElement('canvas');texCanvas.width=2048;texCanvas.height=1024;const tx=texCanvas.getContext('2d');const sea=tx.createLinearGradient(0,0,0,1024);sea.addColorStop(0,'#183e55');sea.addColorStop(.5,'#28647a');sea.addColorStop(1,'#102d48');tx.fillStyle=sea;tx.fillRect(0,0,2048,1024);for(let i=0;i<95;i++){const x=Math.random()*2048,y=Math.random()*1024,rx=22+Math.random()*150,ry=12+Math.random()*88;tx.save();tx.translate(x,y);tx.rotate(Math.random()*Math.PI);tx.beginPath();tx.ellipse(0,0,rx,ry,0,0,Math.PI*2);tx.fillStyle=['#426f65','#66866c','#8b9878','#244f59','#a0a087'][i%5];tx.globalAlpha=.2+Math.random()*.28;tx.fill();tx.lineWidth=2+Math.random()*5;tx.strokeStyle='#c0c5a0';tx.globalAlpha=.12;tx.stroke();tx.restore()}for(let i=0;i<420;i++){const x=Math.random()*2048,y=Math.random()*1024,r=2+Math.random()*19;tx.beginPath();tx.arc(x,y,r,0,Math.PI*2);tx.strokeStyle=i%2?'#b6d0c4':'#071c30';tx.globalAlpha=.12+Math.random()*.18;tx.lineWidth=1+Math.random()*3;tx.stroke()}tx.globalAlpha=1;const surfaceMap=new THREE.CanvasTexture(texCanvas);surfaceMap.colorSpace=THREE.SRGBColorSpace;surfaceMap.anisotropy=8;
 const cloudCanvas=document.createElement('canvas');cloudCanvas.width=1024;cloudCanvas.height=512;const cc=cloudCanvas.getContext('2d');cc.clearRect(0,0,1024,512);for(let i=0;i<180;i++){const x=Math.random()*1024,y=Math.random()*512,r=10+Math.random()*65;const grad=cc.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(245,252,255,.42)');grad.addColorStop(.45,'rgba(180,225,238,.16)');grad.addColorStop(1,'rgba(150,210,230,0)');cc.fillStyle=grad;cc.beginPath();cc.arc(x,y,r,0,Math.PI*2);cc.fill()}const cloudTexture=new THREE.CanvasTexture(cloudCanvas);cloudTexture.wrapS=THREE.RepeatWrapping;cloudTexture.colorSpace=THREE.SRGBColorSpace;
 const planetGroup=new THREE.Group();planetGroup.position.set(-650,210,-1450);scene.add(planetGroup);
@@ -256,13 +256,17 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','Arr
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 $('thrust').addEventListener('pointerdown',()=>thrusting=true);['pointerup','pointercancel','pointerleave'].forEach(n=>$('thrust').addEventListener(n,()=>thrusting=false));$('scan').addEventListener('click',scan);$('dock').addEventListener('click',dock);$('cruise').addEventListener('click',()=>{});
 let builderOpen=false,builderPointer=null,builderLastX=0,builderLastY=0,builderYaw=.55,builderPitch=.2;
+let musicOn=false,audioCtx=null,musicNodes=[],musicTimer=null,musicStep=0;
+function startSpaceMusic(){if(musicOn)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const master=audioCtx.createGain();master.gain.value=.0001;master.connect(audioCtx.destination);master.gain.setTargetAtTime(.13,audioCtx.currentTime,.8);const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=850;filter.connect(master);musicNodes.push(master);[55,82.41,110].forEach((hz,i)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=i===1?'triangle':'sine';osc.frequency.value=hz;gain.gain.value=[.17,.075,.045][i];osc.connect(gain);gain.connect(filter);osc.start();musicNodes.push(osc,gain)});const notes=[110,164.81,220,164.81,130.81,196,261.63,196,98,146.83,196,146.83,123.47,185,246.94,185];musicStep=0;musicTimer=setInterval(()=>{if(!audioCtx||!musicOn)return;const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[musicStep++%notes.length];gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.08);gain.gain.exponentialRampToValueAtTime(.0001,t+1.1);osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+1.15);},650);musicOn=true;$('musicToggle').textContent='♫ MUSIC: ON';$('musicToggle').setAttribute('aria-pressed','true');}catch(e){musicOn=false;}}
+function stopSpaceMusic(){musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(audioCtx){musicNodes.forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}catch(e){}});musicNodes=[];audioCtx.close().catch(()=>{});audioCtx=null;}$('musicToggle').textContent='♫ MUSIC: OFF';$('musicToggle').setAttribute('aria-pressed','false');}
+$('musicToggle').addEventListener('click',()=>{if(musicOn)stopSpaceMusic();else startSpaceMusic();});
 function aimBuilderCamera(){const radius=19,cp=Math.cos(builderPitch);camera.position.set(ship.position.x+Math.sin(builderYaw)*radius*cp,ship.position.y+Math.sin(builderPitch)*radius+2,ship.position.z+Math.cos(builderYaw)*radius*cp);camera.lookAt(ship.position.x,ship.position.y,ship.position.z);}
 function closeShipBuilder(){$('builder').style.display='none';builderOpen=false;$('screen').style.display=started?'none':'flex';$('hud').style.display=started?'block':'none';if(!started){camera.position.set(ship.position.x+11,ship.position.y+6,ship.position.z+20);camera.lookAt(ship.position.x,ship.position.y,ship.position.z-2);composer.render();}}
-const openShipBuilder=()=>{builderOpen=true;$('screen').style.display='none';$('hud').style.display='none';$('builder').style.display='flex';applyShipBuild();updateBuilderPreview();aimBuilderCamera();if(!animationRunning)animate();};
+const openShipBuilder=()=>{startSpaceMusic();builderOpen=true;$('screen').style.display='none';$('hud').style.display='none';$('builder').style.display='flex';applyShipBuild();updateBuilderPreview();aimBuilderCamera();if(!animationRunning)animate();};
 $('buildShip').addEventListener('click',openShipBuilder);
 $('openBuilder').addEventListener('click',openShipBuilder);
 $('builderCancel').addEventListener('click',closeShipBuilder);
-$('builderApply').addEventListener('click',()=>{applyShipBuild();closeShipBuilder();if(started)say('SHIP DESIGN SAVED · '+$('shipname').textContent);});
+$('builderApply').addEventListener('click',()=>{applyShipBuild();closeShipBuilder();say('🟢 ✔ SHIP DESIGN SAVED · '+$('shipname').textContent);});
 function updateBuilderPreview(){const body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;$('previewCaption').textContent=($('buildName').value.trim()||'MY ROCKET').toUpperCase()+' · '+body.toUpperCase()+' BODY / '+wings.toUpperCase()+' WINGS / '+engines.toUpperCase()+' ENGINES';if(builderOpen)applyShipBuild();}
 document.querySelectorAll('.partCard[data-target]').forEach(card=>card.addEventListener('click',()=>{const target=$(card.dataset.target);target.value=card.dataset.value;document.querySelectorAll('.partCard[data-target="'+card.dataset.target+'"]').forEach(item=>item.classList.toggle('selected',item===card));updateBuilderPreview();}));
 ['buildColor','buildName'].forEach(id=>$(id).addEventListener('input',updateBuilderPreview));
@@ -324,7 +328,7 @@ function update(dt){
  beacons.forEach(b=>{if(b.group.visible){b.orb.rotation.y+=.018*dt;b.halo.rotation.z+=.008*dt}});
  aliens.forEach(a=>{if(a.group.visible){a.group.position.y+=Math.sin(performance.now()*.001+a.group.userData.phase)*.025;a.group.rotation.y+=.003*dt;a.group.userData.aura.rotation.z+=.012*dt}});
  planet.rotation.y+=.0003*dt;cloudLayer.rotation.y-=.00042*dt;
- engineFlames.forEach((flame,i)=>{flame.scale.y=(boost?1.45:1)*(.9+Math.sin(performance.now()*.012+i)*.08)});
+ engineFlames.forEach(flame=>{const flicker=.92+Math.sin(performance.now()*.018+flame.phase)*.1;flame.mesh.visible=thrust||boost;flame.mesh.scale.y=(boost?1.9:1)*flicker;flame.mesh.material.opacity=(boost?.88:.52)*flicker;});engineGlow.intensity=boost?105:thrust?58:30;
  const camOffset=new THREE.Vector3(0,5.8,19).applyQuaternion(ship.quaternion);
  camera.position.copy(ship.position).add(camOffset);
  const look=new THREE.Vector3(0,0,-28).applyQuaternion(ship.quaternion).add(ship.position);
@@ -334,7 +338,7 @@ function update(dt){
 }
 let animationRunning=false;function animate(){if(animationRunning)return;animationRunning=true;const frame=()=>{if(!started&&!builderOpen){animationRunning=false;return;}requestAnimationFrame(frame);if(started&&!builderOpen){const dt=Math.min(clock.getDelta(),.04)*60;update(dt);}else if(builderOpen){aimBuilderCamera();}composer.render();};requestAnimationFrame(frame)}
 let launchStarted=false;
-function startGame(){if(launchStarted)return;launchStarted=true;const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
+function startGame(){if(launchStarted)return;launchStarted=true;startSpaceMusic();const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
 // iPad/Safari can occasionally miss a synthesized click; accept touch and pointer activation too.
 window.startBattleships=startGame;
 const startButton=$('start');
