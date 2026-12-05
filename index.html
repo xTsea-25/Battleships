@@ -523,12 +523,29 @@ previewScene.add(new THREE.HemisphereLight(0xb9e7ff,0x142033,2.0));
 const previewKey=new THREE.DirectionalLight(0xffffff,2.2);previewKey.position.set(5,8,9);previewScene.add(previewKey);
 const previewRim=new THREE.PointLight(0x39cfff,38,35);previewRim.position.set(-6,2,-5);previewScene.add(previewRim);
 const previewCamera=new THREE.PerspectiveCamera(34,1,.1,100);
-const previewRenderer=new THREE.WebGLRenderer({canvas:$('shipPreviewCanvas'),alpha:true,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
-previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));previewRenderer.setSize($('builderPreview').clientWidth,$('builderPreview').clientHeight,false);
-previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;previewRenderer.toneMappingExposure=1.35;
+// Create the shipyard's second WebGL context only when the builder is opened.
+// This keeps the iPad from carrying two active 3D renderers on the title screen.
+let previewRenderer=null,previewRendererFailed=false;
+function ensurePreviewRenderer(){
+ if(previewRenderer)return true;
+ if(previewRendererFailed)return false;
+ try{
+  previewRenderer=new THREE.WebGLRenderer({canvas:$('shipPreviewCanvas'),alpha:true,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+  previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1));
+  previewRenderer.setSize($('builderPreview').clientWidth,$('builderPreview').clientHeight,false);
+  previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
+  previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+  previewRenderer.toneMappingExposure=1.35;
+  return true;
+ }catch(error){
+  previewRendererFailed=true;
+  $('previewCaption').textContent='3D PREVIEW UNAVAILABLE · DESIGN CONTROLS STILL WORK';
+  return false;
+ }
+}
 let previewShip=null,previewDragging=false,previewLastX=0,previewLastY=0,previewYaw=.62,previewPitch=.16;
 function refreshShipPreview(){if(previewShip)previewScene.remove(previewShip);previewShip=ship.clone(true);previewShip.position.set(0,0,0);previewShip.rotation.set(0,0,0);previewShip.scale.setScalar(1);previewScene.add(previewShip);}
-function renderShipPreview(){if(!builderOpen)return;const el=$('builderPreview'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();const radius=15,cp=Math.cos(previewPitch);previewCamera.position.set(Math.sin(previewYaw)*radius*cp,Math.sin(previewPitch)*radius+1,Math.cos(previewYaw)*radius*cp);previewCamera.lookAt(0,0,0);previewRenderer.render(previewScene,previewCamera);}
+function renderShipPreview(){if(!builderOpen||!ensurePreviewRenderer())return;const el=$('builderPreview'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();const radius=15,cp=Math.cos(previewPitch);previewCamera.position.set(Math.sin(previewYaw)*radius*cp,Math.sin(previewPitch)*radius+1,Math.cos(previewYaw)*radius*cp);previewCamera.lookAt(0,0,0);previewRenderer.render(previewScene,previewCamera);}
 $('shipPreviewCanvas').addEventListener('pointerdown',e=>{previewDragging=true;previewLastX=e.clientX;previewLastY=e.clientY;$('shipPreviewCanvas').setPointerCapture(e.pointerId);});
 $('shipPreviewCanvas').addEventListener('pointermove',e=>{if(!previewDragging)return;previewYaw-= (e.clientX-previewLastX)*.009;previewPitch=THREE.MathUtils.clamp(previewPitch+(e.clientY-previewLastY)*.007,-.55,.75);previewLastX=e.clientX;previewLastY=e.clientY;renderShipPreview();});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('shipPreviewCanvas').addEventListener(n,()=>previewDragging=false));
