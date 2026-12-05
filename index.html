@@ -42,19 +42,24 @@ button:active,.held{background:#1e6490;transform:scale(.96)}
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const world=$('world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,0.00042);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;world.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;world.appendChild(renderer.domElement);
+// Cinematic HDR bloom adds controlled glow to engines, stars and beacons.
+const composer=new EffectComposer(renderer);composer.setPixelRatio(Math.min(devicePixelRatio,1.65));composer.addPass(new RenderPass(scene,camera));const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.58,.52,.82);composer.addPass(bloomPass);
 scene.add(new THREE.HemisphereLight(0x9bcfff,0x111827,1.5));
-const sun=new THREE.DirectionalLight(0xffe6c4,2.5);sun.position.set(-500,800,300);scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe6c4,3.1);sun.position.set(-500,800,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-900;sun.shadow.camera.right=900;sun.shadow.camera.top=900;sun.shadow.camera.bottom=-900;sun.shadow.bias=-.00018;sun.shadow.radius=3;scene.add(sun);
 const fill=new THREE.PointLight(0x3c9dff,1800,1800);fill.position.set(200,120,400);scene.add(fill);
 const mat=(color,roughness=.65,metalness=.2)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const ship=new THREE.Group();scene.add(ship);
 const hullMat=mat(0x9bb8cc,.38,.72),darkMat=mat(0x24394e,.55,.55),glassMat=new THREE.MeshPhysicalMaterial({color:0x37bde9,metalness:.45,roughness:.12,transparent:true,opacity:.8,clearcoat:1});
-function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);parent.add(m);return m}
+function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);m.receiveShadow=true;parent.add(m);return m}
 mesh(new THREE.ConeGeometry(1.05,5.8,8),hullMat,ship,[0,0,-.1],[1,1,1]).rotation.x=-Math.PI/2;
 mesh(new THREE.BoxGeometry(3.8,.24,2.7),darkMat,ship,[0,-.12,.55]);
 mesh(new THREE.BoxGeometry(1.9,.42,2.0),hullMat,ship,[0,.32,.5]);
@@ -79,10 +84,10 @@ const engineFlames=[];for(const side of [-1,1]){const flame=mesh(new THREE.ConeG
 const texCanvas=document.createElement('canvas');texCanvas.width=1024;texCanvas.height=512;const tx=texCanvas.getContext('2d');tx.fillStyle='#173d58';tx.fillRect(0,0,1024,512);for(let i=0;i<260;i++){const x=Math.random()*1024,y=Math.random()*512,r=12+Math.random()*95;tx.beginPath();tx.ellipse(x,y,r,r*(.22+Math.random()*.65),Math.random()*3.14,0,Math.PI*2);tx.fillStyle=['#245b70','#397c88','#6b9b9a','#18364e','#a0aaa0'][Math.floor(Math.random()*5)];tx.globalAlpha=.12+Math.random()*.24;tx.fill()}tx.globalAlpha=1;const surfaceMap=new THREE.CanvasTexture(texCanvas);surfaceMap.colorSpace=THREE.SRGBColorSpace;surfaceMap.anisotropy=8;
 const cloudCanvas=document.createElement('canvas');cloudCanvas.width=1024;cloudCanvas.height=512;const cc=cloudCanvas.getContext('2d');cc.clearRect(0,0,1024,512);for(let i=0;i<180;i++){const x=Math.random()*1024,y=Math.random()*512,r=10+Math.random()*65;const grad=cc.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(245,252,255,.42)');grad.addColorStop(.45,'rgba(180,225,238,.16)');grad.addColorStop(1,'rgba(150,210,230,0)');cc.fillStyle=grad;cc.beginPath();cc.arc(x,y,r,0,Math.PI*2);cc.fill()}const cloudTexture=new THREE.CanvasTexture(cloudCanvas);cloudTexture.wrapS=THREE.RepeatWrapping;cloudTexture.colorSpace=THREE.SRGBColorSpace;
 const planetGroup=new THREE.Group();planetGroup.position.set(-650,210,-1450);scene.add(planetGroup);
-const planet=mesh(new THREE.SphereGeometry(260,64,48),new THREE.MeshStandardMaterial({map:surfaceMap,bumpMap:surfaceMap,bumpScale:5,color:0xffffff,roughness:.94,metalness:.02}),planetGroup,[0,0,0]);
+const planet=mesh(new THREE.SphereGeometry(260,96,72),new THREE.MeshStandardMaterial({map:surfaceMap,bumpMap:surfaceMap,bumpScale:5,color:0xffffff,roughness:.94,metalness:.02}),planetGroup,[0,0,0]);
 const cloudMat=new THREE.MeshStandardMaterial({color:0x8ebac4,transparent:true,opacity:.18,roughness:1});
-const cloudLayer=mesh(new THREE.SphereGeometry(267,64,48),new THREE.MeshStandardMaterial({map:cloudTexture,transparent:true,opacity:.72,depthWrite:false,roughness:1}),planetGroup,[0,0,0]);
-const atmosphere=mesh(new THREE.SphereGeometry(278,48,32),new THREE.MeshBasicMaterial({color:0x3fbdff,transparent:true,opacity:.09,side:THREE.BackSide}),planetGroup,[0,0,0]);
+const cloudLayer=mesh(new THREE.SphereGeometry(267,96,72),new THREE.MeshStandardMaterial({map:cloudTexture,transparent:true,opacity:.72,depthWrite:false,roughness:1}),planetGroup,[0,0,0]);
+const atmosphere=mesh(new THREE.SphereGeometry(278,64,48),new THREE.MeshBasicMaterial({color:0x3fbdff,transparent:true,opacity:.09,side:THREE.BackSide}),planetGroup,[0,0,0]);
 const ring=mesh(new THREE.TorusGeometry(380,3,8,150),new THREE.MeshStandardMaterial({color:0x8bb6c9,metalness:.7,roughness:.45}),planetGroup,[0,0,0]);ring.rotation.x=1.22;
 const station=new THREE.Group();station.position.set(430,80,-720);scene.add(station);
 const stationMetal=mat(0x8197a9,.48,.78),stationBlue=mat(0x28617d,.38,.7);
@@ -102,7 +107,7 @@ for(const side of [-1,1]){mesh(new THREE.BoxGeometry(1.4,1,68),bayGlow,hangar,[s
 mesh(new THREE.BoxGeometry(30,1.5,2),stationMetal,hangar,[0,0,37]);
 for(let z=-25;z<=25;z+=12){const lamp=mesh(new THREE.BoxGeometry(3,.18,1.2),bayGlow,hangar,[0,6.1,z]);}
 
-const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<2400;i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
+const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<4200;i++)starPos.push((Math.random()-.5)*6500,(Math.random()-.5)*4200,(Math.random()-.5)*6500);
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2,sizeAttenuation:false,transparent:true,opacity:.88})));
 
 // Distant procedural nebulae add depth to the star field without external assets.
@@ -141,15 +146,15 @@ function update(dt){
  $('speed').textContent=Math.round(velocity.length());$('fuel').textContent=Math.round(fuel);$('data').textContent=data+'/3';$('credits').textContent=credits;
  $('coords').textContent='SECTOR '+String(1+Math.floor(ship.position.length()/1500)).padStart(2,'0')+' · '+Math.round(ship.position.x)+' / '+Math.round(ship.position.y)+' / '+Math.round(ship.position.z);
 }
-function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04)*60;update(dt);renderer.render(scene,camera)}
+function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04)*60;update(dt);composer.render()}
 let launchStarted=false;
 function startGame(){if(launchStarted)return;launchStarted=true;const screen=$('screen'),loading=$('loading'),bar=$('loadbar');screen.style.display='none';loading.style.display='flex';requestAnimationFrame(()=>bar.style.width='100%');setTimeout(()=>{loading.style.display='none';$('hud').style.display='block';started=true;clock.start();say('WELCOME ABOARD · FIND THE BLUE SIGNAL BEACONS');animate()},850)}
 // iPad/Safari can occasionally miss a synthesized click; accept touch and pointer activation too.
 window.startBattleships=startGame;
 const startButton=$('start');
 ['click','pointerup','touchend'].forEach(type=>startButton.addEventListener(type,e=>{e.preventDefault();startGame()},{passive:false}));
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-camera.position.set(0,8,24);camera.lookAt(0,0,0);renderer.render(scene,camera);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(Math.min(devicePixelRatio,1.65));composer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+ship.traverse(o=>{if(o.isMesh)o.castShadow=true});station.traverse(o=>{if(o.isMesh)o.castShadow=true});camera.position.set(0,8,24);camera.lookAt(0,0,0);composer.render();
 })();
 </script>
 </body></html>
