@@ -124,8 +124,8 @@ const ship=new THREE.Group();scene.add(ship);
 const hullMat=mat(0x9bb8cc,.38,.72),darkMat=mat(0x24394e,.55,.55),brightMetal=mat(0xc0d2dc,.24,.88),glassMat=new THREE.MeshPhysicalMaterial({color:0x37bde9,metalness:.45,roughness:.12,transparent:true,opacity:.8,clearcoat:1});
 function mesh(geo,material,parent,pos,scale){const m=new THREE.Mesh(geo,material);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);m.receiveShadow=true;parent.add(m);return m}
 // Sculpted spacecraft hull and swept, beveled wings replace the blocky body.
-mesh(new THREE.SphereGeometry(1,48,32),hullMat,ship,[0,0,.15],[.78,.62,2.55]);
-mesh(new THREE.ConeGeometry(.76,2.35,48,1),brightMetal,ship,[0,0,-2.05]).rotation.x=-Math.PI/2;
+const hullBody=mesh(new THREE.SphereGeometry(1,48,32),hullMat,ship,[0,0,.15],[.78,.62,2.55]);
+const noseCone=mesh(new THREE.ConeGeometry(.76,2.35,48,1),brightMetal,ship,[0,0,-2.05]);noseCone.rotation.x=-Math.PI/2;
 const wingShape=new THREE.Shape();wingShape.moveTo(0,-2.65);wingShape.lineTo(4.25,1.05);wingShape.lineTo(4.55,1.95);wingShape.lineTo(1.05,.92);wingShape.lineTo(0,1.18);wingShape.lineTo(-1.05,.92);wingShape.lineTo(-4.55,1.95);wingShape.lineTo(-4.25,1.05);wingShape.closePath();
 const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:.16,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.07,curveSegments:12});wingGeo.computeVertexNormals();const wingMesh=mesh(wingGeo,hullMat,ship,[0,-.22,0]);wingMesh.rotation.x=Math.PI/2;
 mesh(new THREE.SphereGeometry(.78,32,24),darkMat,ship,[0,-.3,.72],[1.35,.22,1.35]);
@@ -143,7 +143,10 @@ function applyShipBuild(){
  const color=$('buildColor').value,body=$('buildBody').value,wings=$('buildWings').value,engines=$('buildEngines').value;
  hullMat.color.setHex(builderColors[color]||builderColors.silver);
  darkMat.color.setHex(color==='red'?0x40232e:color==='gold'?0x4b4028:0x24394e);
- ship.scale.set(body==='heavy'?1.22:body==='sleek'?.88:1,body==='heavy'?1.12:body==='sleek'?.9:1,body==='heavy'?1.16:body==='sleek'?.92:1);
+ // Change the actual fuselage proportions while keeping the wings and cockpit aligned.
+ if(body==='heavy'){hullBody.scale.set(.98,.76,2.68);noseCone.scale.set(1.12,1.12,1.08);}
+ else if(body==='sleek'){hullBody.scale.set(.62,.48,2.95);noseCone.scale.set(.82,.82,1.22);}
+ else{hullBody.scale.set(.78,.62,2.55);noseCone.scale.set(1,1,1);}
  wingMesh.scale.x=wings==='wide'?1.38:wings==='compact'?.72:1;
  boosterGroup.clear();
  if(engines==='boost'){
